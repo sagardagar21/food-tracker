@@ -124,10 +124,15 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 </div>
 </div>
 <div class="card">
-<h2>Weight, Sleep & Steps</h2>
-<div class="two"><div><label>Last night sleep (hours)</label><input id="sleep" type="number" inputmode="decimal" step="0.5" placeholder="8"></div><div><label>Steps</label><input id="steps" type="number" inputmode="numeric" placeholder="5000"></div></div>
-<button class="secondary" id="saveMeta">Save Sleep & Steps</button>
-<p class="note" id="metaSaved"></p>
+<h2>Sleep</h2>
+<label>Last night sleep (hours)</label>
+<div class="two"><input id="sleep" type="number" inputmode="decimal" step="0.5" placeholder="7.5"><button class="secondary" id="saveSleep" style="margin-top:0">Save Sleep</button></div>
+<p class="note" id="sleepSaved"></p>
+<h2 style="margin-top:18px">Steps</h2>
+<label>Today's steps — fill at night</label>
+<div class="two"><input id="steps" type="number" inputmode="numeric" placeholder="5000"><button class="secondary" id="saveSteps" style="margin-top:0">Save Steps</button></div>
+<p class="note" id="stepsSaved"></p>
+<h2 style="margin-top:18px">Weight</h2>
 <label>Weight (kg) — optional, once a week is enough</label>
 <div class="two"><input id="todayWeight" type="number" inputmode="decimal" step="0.1" placeholder="70.0"><button class="secondary" id="saveWeight" style="margin-top:0">Save Weight</button></div><p class="note" id="lastWeight"></p><div style="display:none"></div>
 </div>
@@ -235,6 +240,13 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <p class="note">All vitamin bars for the chosen date. Supplements are not included. Values are estimates.</p>
 </div>
 <div class="card">
+<h2>Sleep & Steps</h2>
+<label>Choose date</label><input id="metaDate" type="date">
+<p class="note" id="metaChosen"></p>
+<h2 style="margin-top:18px">Last 7 Days</h2>
+<div id="metaHistory"></div>
+</div>
+<div class="card">
 <h2>Last 7 Days</h2>
 <div class="chart" id="chart"></div>
 <div id="history"></div>
@@ -263,7 +275,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <label>Restore Backup</label>
 <input id="importFile" type="file" accept="application/json">
 <p class="note" id="restoreStatus"></p>
-<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 20.</p>
+<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 23.</p>
 </div>
 </section>
 </main>
@@ -538,7 +550,7 @@ function render(){
  $('todayWeight').value=state.weightLog[realTodayKey()]||'';
  const weightDays=Object.keys(state.weightLog).sort();const lastWeightDay=weightDays[weightDays.length-1];
  $('lastWeight').textContent=lastWeightDay?('Last recorded: '+state.weightLog[lastWeightDay]+' kg on '+lastWeightDay+'. Daily weighing is not needed.'):'No weight recorded yet. Once a week, in the morning, is enough.';
- const meta=state.dailyMeta[realTodayKey()]||{};$('sleep').value=meta.sleep||'';$('steps').value=meta.steps||'';$('metaSaved').textContent='Saved today: Sleep '+(meta.sleep?meta.sleep+' hours':'not filled')+' · Steps '+(meta.steps?meta.steps:'not filled');
+ const meta=state.dailyMeta[realTodayKey()]||{};$('sleep').value=meta.sleep||'';$('steps').value=meta.steps||'';$('sleepSaved').textContent=meta.sleep?('Saved: '+meta.sleep+' hours'):'Not filled yet';$('stepsSaved').textContent=meta.steps?('Saved: '+meta.steps+' steps'):'Not filled yet';
  let streak=0;const cursor=new Date(realTodayKey()+'T12:00:00');while(true){const k=cursor.getFullYear()+'-'+String(cursor.getMonth()+1).padStart(2,'0')+'-'+String(cursor.getDate()).padStart(2,'0');if((state.days[k]||[]).length){streak++;cursor.setDate(cursor.getDate()-1)}else break}
  $('streak').textContent=streak+(streak===1?' day':' days');
  $('bmi').textContent=(state.weight/(1.727*1.727)).toFixed(1);
@@ -555,8 +567,13 @@ function render(){
  $('backupText').textContent=state.lastBackup?('Last backup was on '+state.lastBackup.slice(0,10)+'. Create a new backup to protect your record.'):'You have not created a backup yet. Create one to protect your record.';
  $('target').value=state.target;$('weight').value=state.weight;$('proteinGoal').value=state.proteinGoal;
  renderExercises();renderTransactions();renderVitamins();
+ $('metaDate').value=metaDate;$('metaDate').max=realTodayKey();
+ const cm=state.dailyMeta[metaDate]||{};
+ $('metaChosen').textContent=metaDate+': Sleep '+(cm.sleep?cm.sleep+' hours':'not filled')+' · Steps '+(cm.steps?cm.steps:'not filled');
+ const metaDays=Object.keys(state.dailyMeta).sort().reverse().slice(0,7);
+ $('metaHistory').innerHTML=metaDays.length?metaDays.map(d=>{const m=state.dailyMeta[d]||{};return '<div class="history"><span>'+d+'</span><span>Sleep '+(m.sleep?m.sleep+' hours':'—')+'</span><b>Steps '+(m.steps||'—')+'</b></div>'}).join(''):'<p class="note">No sleep or steps saved yet.</p>';
 }
-let vitDate=realTodayKey();
+let vitDate=realTodayKey(),metaDate=realTodayKey();
 function renderVitamins(){
  $('vitDate').value=vitDate;$('vitDate').max=realTodayKey();
  const vt=totals(state.days[vitDate]||[]);
@@ -567,6 +584,7 @@ function renderVitamins(){
 }
 $('vitDate').onchange=e=>{vitDate=e.target.value||realTodayKey();renderVitamins()};
 $('allEntries').onclick=()=>go('transactions');
+$('metaDate').onchange=e=>{metaDate=e.target.value||realTodayKey();render()};
 $('search').oninput=renderFoods;$('foodQty').oninput=foodPreview;
 $('qtyMinus').onclick=()=>{$('foodQty').value=Math.max(.25,(Number($('foodQty').value)||1)-.25);foodPreview()};
 $('qtyPlus').onclick=()=>{$('foodQty').value=(Number($('foodQty').value)||0)+.25;foodPreview()};
@@ -609,7 +627,8 @@ $('favoritesOnly').onclick=()=>{
  document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{state.favorites=state.favorites.filter(x=>x!==b.dataset.fav);save();renderFoods()});
  foodPreview();
 };
-$('saveMeta').onclick=()=>{const old=state.dailyMeta[realTodayKey()]||{};state.dailyMeta[realTodayKey()]={sleep:$('sleep').value?Number($('sleep').value):(old.sleep||0),steps:$('steps').value?Number($('steps').value):(old.steps||0)};save();render();toast('Sleep and steps saved')};
+$('saveSleep').onclick=()=>{const old=state.dailyMeta[realTodayKey()]||{};state.dailyMeta[realTodayKey()]={sleep:Number($('sleep').value)||0,steps:old.steps||0};save();render();toast('Sleep saved')};
+$('saveSteps').onclick=()=>{const old=state.dailyMeta[realTodayKey()]||{};state.dailyMeta[realTodayKey()]={sleep:old.sleep||0,steps:Number($('steps').value)||0};save();render();toast('Steps saved')};
 let scannedFood=null,scanStream=null;
 async function lookupBarcode(code){
  code=String(code||'').replace(/\D/g,'');
