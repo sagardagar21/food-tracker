@@ -127,6 +127,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <h2>Weight, Sleep & Steps</h2>
 <div class="two"><div><label>Last night sleep (hours)</label><input id="sleep" type="number" inputmode="decimal" step="0.5" placeholder="8"></div><div><label>Steps</label><input id="steps" type="number" inputmode="numeric" placeholder="5000"></div></div>
 <button class="secondary" id="saveMeta">Save Sleep & Steps</button>
+<p class="note" id="metaSaved"></p>
 <label>Weight (kg) — optional, once a week is enough</label>
 <div class="two"><input id="todayWeight" type="number" inputmode="decimal" step="0.1" placeholder="70.0"><button class="secondary" id="saveWeight" style="margin-top:0">Save Weight</button></div><p class="note" id="lastWeight"></p><div style="display:none"></div>
 </div>
@@ -262,7 +263,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <label>Restore Backup</label>
 <input id="importFile" type="file" accept="application/json">
 <p class="note" id="restoreStatus"></p>
-<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 19.</p>
+<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 20.</p>
 </div>
 </section>
 </main>
@@ -537,7 +538,7 @@ function render(){
  $('todayWeight').value=state.weightLog[realTodayKey()]||'';
  const weightDays=Object.keys(state.weightLog).sort();const lastWeightDay=weightDays[weightDays.length-1];
  $('lastWeight').textContent=lastWeightDay?('Last recorded: '+state.weightLog[lastWeightDay]+' kg on '+lastWeightDay+'. Daily weighing is not needed.'):'No weight recorded yet. Once a week, in the morning, is enough.';
- const meta=state.dailyMeta[realTodayKey()]||{};$('sleep').value=meta.sleep||'';$('steps').value=meta.steps||'';
+ const meta=state.dailyMeta[realTodayKey()]||{};$('sleep').value=meta.sleep||'';$('steps').value=meta.steps||'';$('metaSaved').textContent='Saved today: Sleep '+(meta.sleep?meta.sleep+' hours':'not filled')+' · Steps '+(meta.steps?meta.steps:'not filled');
  let streak=0;const cursor=new Date(realTodayKey()+'T12:00:00');while(true){const k=cursor.getFullYear()+'-'+String(cursor.getMonth()+1).padStart(2,'0')+'-'+String(cursor.getDate()).padStart(2,'0');if((state.days[k]||[]).length){streak++;cursor.setDate(cursor.getDate()-1)}else break}
  $('streak').textContent=streak+(streak===1?' day':' days');
  $('bmi').textContent=(state.weight/(1.727*1.727)).toFixed(1);
