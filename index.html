@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Food Tracker">
+<title>Food Tracker</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4d7c0f">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--bg:#f4f6ef;--card:#fff;--ink:#1d2a18;--muted:#71806a;--green:#4d7c0f;--green2:#84cc16;--soft:#eef6df;--line:#e4ead8;--gold:#d97706;--red:#dc2626;--shadow:0 12px 32px rgba(45,70,25,.10)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;overflow-x:hidden}body{margin:0 auto;max-width:560px;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+header{background:linear-gradient(150deg,#365314,#65a30d 65% of daily need,#a3b18a);color:white;padding:calc(20px + env(safe-area-inset-top)) 20px 24px;border-radius:0 0 30px 30px}
+header .date{font-size:13px;opacity:.85;font-weight:650}
+header h1{margin:3px 0 4px;font-size:29px;letter-spacing:-.6px}
+header p{margin:0;font-size:13px;opacity:.88}
+main{padding:16px 14px 0}
+.screen{display:none;animation:fade .18s ease}.screen.active{display:block}
+@keyframes fade{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:17px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h2{font-size:18px;margin:0 0 13px}.card h3{font-size:15px;margin:17px 0 9px}
+.summary{display:grid;grid-template-columns:128px minmax(0,1fr);gap:15px;align-items:center}
+.ringwrap{position:relative;width:128px;height:128px}.ringwrap svg{transform:rotate(-90deg)}
+.ringbg{fill:none;stroke:#e7efdb;stroke-width:12}.ringfill{fill:none;stroke:url(#grad);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset .35s}
+.ringtext{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.ringtext b{font-size:27px}.ringtext span{font-size:11px;color:var(--muted);font-weight:700}
+.stat{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.stat:last-child{border:0}.stat span{color:var(--muted)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bigbtn{border:0;border-radius:19px;padding:16px 13px;text-align:left;font-size:16px;font-weight:850;cursor:pointer}
+.bigbtn small{display:block;font-size:12px;font-weight:650;opacity:.78;margin-top:3px}
+.green{background:linear-gradient(135deg,#65a30d,#4d7c0f);color:white;box-shadow:0 10px 22px rgba(77,124,15,.28)}
+.cream{background:#fff7e6;color:#7c4a03;border:1px solid #f3dfae}
+.nutrients{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nutrient{background:#fbfcf7;border:1px solid var(--line);border-radius:16px;padding:11px}
+.nutrient b{display:flex;justify-content:space-between;gap:6px;font-size:13px}.nutrient small{color:var(--muted)}
+.nbar{height:7px;background:#e8efdc;border-radius:99px;overflow:hidden;margin:8px 0 5px}.nfill{height:100% of daily need;background:linear-gradient(90deg,var(--green2),var(--gold))}
+label{display:block;font-size:13px;font-weight:800;margin:13px 0 6px}
+input,select{width:100% of daily need;font-size:16px;padding:13px 14px;border:1px solid var(--line);border-radius:15px;background:#fbfcf7;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--green2);box-shadow:0 0 0 3px #ecfccb}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.two>*{min-width:0}
+.primary{width:100% of daily need;border:0;border-radius:16px;padding:15px;background:linear-gradient(135deg,#65a30d,#4d7c0f);color:white;font-size:16px;font-weight:850;margin-top:13px;box-shadow:0 9px 20px rgba(77,124,15,.25);cursor:pointer}
+.secondary{width:100% of daily need;border:1px solid var(--line);border-radius:16px;padding:13px;background:var(--soft);color:var(--green);font-size:15px;font-weight:800;margin-top:9px;cursor:pointer}
+.preview{background:var(--soft);border-radius:15px;padding:12px;margin-top:12px;font-weight:750;text-align:center;line-height:1.5}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 9px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:white;color:var(--muted);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:800;cursor:pointer}
+.chip.on{background:var(--green);color:white;border-color:var(--green)}
+.list{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow:auto;padding-right:2px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100% of daily need;text-align:left;border:1px solid var(--line);background:#fbfcf7;border-radius:16px;padding:12px;cursor:pointer;color:var(--ink)}
+.item.on{border-color:var(--green);background:var(--soft);box-shadow:inset 0 0 0 1px var(--green)}
+.item b{display:block;font-size:14px}.item small{color:var(--muted);font-size:12px}.kcal{font-weight:850;color:var(--green);white-space:nowrap}
+.entry{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.entry:last-child{border:0}.entry b{font-size:14px}.entry small{display:block;color:var(--muted);margin-top:2px;font-size:12px}
+.entrybtns{display:flex;gap:6px}.mini{border:0;border-radius:11px;padding:8px 10px;font-size:13px;font-weight:800;cursor:pointer}
+.edit{background:var(--soft);color:var(--green)}.del{background:#fee2e2;color:var(--red)}
+.stepper{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center}
+.stepper button{height:48px;border:1px solid var(--line);border-radius:15px;background:white;font-size:23px;font-weight:800;color:var(--green);cursor:pointer}
+.stepper input{text-align:center;font-weight:850}
+.timeline{display:flex;flex-direction:column}.time{display:grid;grid-template-columns:74px 18px 1fr;gap:8px}
+.clock{font-weight:850;color:var(--green);font-size:13px;padding-top:2px}.dot{width:11px;height:11px;border-radius:50% of daily need;background:var(--green2);margin-top:4px;box-shadow:0 0 0 4px var(--soft)}
+.what{padding-bottom:16px}.what b{display:block}.what span{color:var(--muted);font-size:13px;line-height:1.45}
+.history{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.note{font-size:12px;color:var(--muted);line-height:1.55}.fav{border:0;background:transparent;font-size:21px;cursor:pointer;color:#d6d3d1;padding:4px}.fav.on{color:#f59e0b}.itemmain{flex:1;text-align:left;background:transparent;border:0;color:inherit;cursor:pointer;padding:0}video{width:100%;border-radius:16px;background:#111;display:none;margin-top:10px}.report{display:grid;grid-template-columns:1fr 1fr;gap:8px}.report div{background:#fbfcf7;border:1px solid var(--line);border-radius:15px;padding:11px}.report b{display:block;font-size:19px}.report span{font-size:12px;color:var(--muted)}.water{display:flex;gap:7px;flex-wrap:wrap}.glass{width:38px;height:44px;border:2px solid #bae6fd;border-radius:8px 8px 13px 13px;background:white;cursor:pointer;position:relative;overflow:hidden}.glass.on{background:linear-gradient(180deg,#e0f2fe,#38bdf8)}.chart{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:12px}.barwrap{flex:1;text-align:center;font-size:10px;color:var(--muted)}.chartbar{background:linear-gradient(180deg,var(--green2),var(--green));border-radius:9px 9px 3px 3px;min-height:5px;margin-bottom:6px}
+nav{position:fixed;left:50% of daily need;transform:translateX(-50% of daily need);bottom:calc(10px + env(safe-area-inset-bottom));width:min(532px,calc(100% of daily need - 20px));background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:24px;display:grid;grid-template-columns:repeat(5,1fr);padding:7px;box-shadow:0 14px 38px rgba(30,45,20,.18);z-index:20}
+nav button{border:0;background:transparent;color:var(--muted);border-radius:17px;padding:8px 2px;font-size:11px;font-weight:850;cursor:pointer}
+nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{background:var(--soft);color:var(--green)}
+.modal{position:fixed;inset:0;background:rgba(20,30,15,.48);display:none;align-items:flex-end;justify-content:center;z-index:30}
+.modal.open{display:flex}.sheet{background:white;width:min(560px,100% of daily need);max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:up .22s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
+.sheet h2{margin:0 0 4px;font-size:21px}.grab{width:44px;height:5px;border-radius:99px;background:#d9e2cb;margin:0 auto 14px}
+.toast{position:fixed;left:50% of daily need;bottom:calc(94px + env(safe-area-inset-bottom));transform:translateX(-50% of daily need) translateY(15px);background:#24301f;color:white;padding:11px 16px;border-radius:999px;font-size:14px;font-weight:750;opacity:0;pointer-events:none;transition:.22s;z-index:40;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50% of daily need)}
+@media(prefers-color-scheme:dark){:root{--bg:#141813;--card:#20261d;--ink:#eef3e8;--muted:#a7b39f;--line:#394433;--soft:#2a3522}input,select,.item,.chip,.stepper button{background:#171c15;color:var(--ink)}.nutrient{background:#242b20}nav{background:rgba(32,38,29,.97)}.sheet{background:#20261d}.cream{background:#3a2d16;color:#fde68a}}
+</style></head>
+<body>
+<header>
+<div class="date" id="dateLine"></div>
+<h1>Food Tracker</h1>
+<p>Food, vitamins and exercise — all on your phone, offline.</p>
+</header>
+<main>
+<section class="screen active" id="screen-home">
+<div class="card">
+<h2>Today's Summary</h2>
+<div class="summary">
+<div class="ringwrap">
+<svg width="128" height="128" viewBox="0 0 128 128"><defs><linearGradient id="grad"><stop offset="0% of daily need" stop-color="#84cc16"/><stop offset="100% of daily need" stop-color="#d97706"/></linearGradient></defs><circle class="ringbg" cx="64" cy="64" r="54"></circle><circle class="ringfill" id="ring" cx="64" cy="64" r="54" stroke-dasharray="339.3" stroke-dashoffset="339.3"></circle></svg>
+<div class="ringtext"><b id="net">0</b><span>net kcal</span></div>
+</div>
+<div>
+<div class="stat"><span>Consumed</span><b id="intake">0 kcal</b></div>
+<div class="stat"><span>Burned</span><b id="burn">0 kcal</b></div>
+<div class="stat"><span>Protein</span><b id="protein">0g</b><small id="proteinLeft"></small></div>
+<div class="stat"><span>Target</span><b id="targetText">1900 kcal</b></div>
+<div class="stat"><span>Status</span><b id="left"></b></div>
+</div>
+</div>
+</div>
+<div class="actions">
+<button class="bigbtn green" onclick="go('food')">+ Add Food<small>Log what you ate in one tap</small></button>
+<button class="bigbtn cream" onclick="go('exercise')">+ Add Exercise<small>Walk, bands, household work</small></button>
+</div>
+<div class="card" id="backupReminder" style="margin-top:14px;display:none">
+<h2>Backup Reminder</h2>
+<p class="note" id="backupText"></p>
+<button class="secondary" id="backupNow">Create Backup Now</button>
+</div>
+<div class="card" style="margin-top:14px">
+<h2>Quick Actions</h2>
+<button class="secondary" id="repeatYesterday">Repeat Yesterday's Food</button>
+<button class="secondary" id="favoritesOnly">Show Favorite Foods</button>
+<div class="report" style="margin-top:12px">
+<div><b id="streak">0 days</b><span>Logging streak</span></div>
+<div><b id="bmi">-</b><span>BMI</span></div>
+<div><b id="weekAvg">0 kcal</b><span>7-day average net</span></div>
+<div><b id="proteinAvg">0g</b><span>7-day average protein</span></div>
+</div>
+</div>
+<div class="card">
+<h2>Water, Weight, Sleep & Steps</h2>
+<div class="water" id="water"></div>
+<div class="rowline" style="display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:8px"><span id="waterText"></span><span>Goal 8 glasses</span></div>
+<div class="two"><div><label>Sleep (hours)</label><input id="sleep" type="number" inputmode="decimal" step="0.5" placeholder="8"></div><div><label>Steps</label><input id="steps" type="number" inputmode="numeric" placeholder="5000"></div></div>
+<button class="secondary" id="saveMeta">Save Sleep & Steps</button>
+<label>Weight (kg) — optional, once a week is enough</label>
+<div class="two"><input id="todayWeight" type="number" inputmode="decimal" step="0.1" placeholder="70.0"><button class="secondary" id="saveWeight" style="margin-top:0">Save Weight</button></div><p class="note" id="lastWeight"></p><div style="display:none"></div>
+</div>
+<div class="card">
+<h2>Vitamins & Nutrition</h2>
+<div class="nutrients" id="nutrients"></div>
+<p class="note">Vitamin D from food is usually low. Supplements are not included. Values are estimates.</p>
+</div>
+<div class="card">
+<h2>Today's Entries</h2>
+<div id="homeEntries"></div>
+</div>
+</section>
+
+<section class="screen" id="screen-food">
+<div class="card">
+<h2>Add Food</h2>
+<input id="search" type="search" placeholder="Search food — vegetables, lentils, roti...">
+<div class="chips" id="chips" style="margin-top:11px"></div>
+<div class="list" id="foodList"></div>
+<label>Quantity</label>
+<div class="stepper"><button id="qtyMinus">−</button><input id="foodQty" type="number" inputmode="decimal" step="0.25" min="0.25" value="1"><button id="qtyPlus">+</button></div>
+<label>Meal</label>
+<select id="meal"><option>Morning</option><option>Breakfast</option><option>Office</option><option>Lunch</option><option>Evening</option><option>Dinner</option><option>Snack</option></select>
+<div class="preview" id="foodPreview"></div>
+<button class="primary" id="addFood">Add Food</button>
+</div>
+<div class="card">
+<h2>Barcode Scan</h2>
+<p class="note">Only the barcode number is sent to Open Food Facts to find the product. Your food diary and personal data stay on your phone. No ads.</p>
+<button class="primary" id="scanBtn">Scan with Camera</button>
+<video id="scanVideo" playsinline muted></video>
+<label>Or enter barcode number</label>
+<div class="two"><input id="barcode" inputmode="numeric" placeholder="890..."><button class="secondary" id="lookupBtn" style="margin-top:0">Find Product</button></div>
+<div class="preview" id="barcodeResult">No product selected yet.</div>
+<button class="secondary" id="addBarcode" disabled>Add Scanned Product</button>
+</div>
+<div class="card">
+<h2>Create Your Own Food</h2>
+<div class="two"><div><label>Name</label><input id="customName" placeholder="Homemade khichdi"></div><div><label>Calories</label><input id="customKcal" type="number" inputmode="numeric" placeholder="250"></div></div>
+<div class="two"><div><label>Protein (g)</label><input id="customProtein" type="number" inputmode="decimal" placeholder="8"></div><div><label>Portion</label><input id="customUnit" placeholder="1 plate"></div></div>
+<button class="secondary" id="addCustom">Save and Add</button>
+</div>
+</section>
+
+<section class="screen" id="screen-exercise">
+<div class="card">
+<h2>Add Exercise</h2>
+<div class="list" id="exerciseList" style="max-height:none"></div>
+<label>Duration (minutes)</label>
+<div class="stepper"><button id="minMinus">−</button><input id="exerciseMin" type="number" inputmode="numeric" min="1" value="20"><button id="minPlus">+</button></div>
+<label>Intensity</label>
+<select id="intensity"><option value="0.8">Light</option><option value="1" selected>Normal</option><option value="1.2">High</option></select>
+<div class="preview" id="exercisePreview"></div>
+<button class="primary" id="addExercise">Add Exercise</button>
+<p class="note">Burneded calories are estimated from your weight. You can update your weight in History.</p>
+</div>
+</section>
+
+<section class="screen" id="screen-routine">
+<div class="card">
+<h2>My Routine</h2>
+<div class="timeline" id="routineList"></div>
+<button class="secondary" id="addMorning">Add Morning Mix</button>
+<button class="secondary" id="addLunch">Add Lunch</button>
+<button class="secondary" id="addDinner">Add Dinner</button>
+<p class="note">Evening walk and resistance bands are suggestions. Add them only when you do them.</p>
+</div>
+<div class="card">
+<h2>How to Use</h2>
+<p class="note"><b>1.</b> After eating, choose the food and add it.<br><b>2.</b> After exercising, enter the minutes and add it.<br><b>3.</b> Use Edit or Delete if an entry is wrong.<br><b>4.</b> Your data stays on your phone, even if you close the tab.</p>
+</div>
+</section>
+
+<section class="screen" id="screen-record">
+<div class="card">
+<h2>Today's Entries</h2>
+<div id="entries"></div>
+<button class="secondary" id="clearToday">Clear Today's Entries</button>
+</div>
+<div class="card">
+<h2>Last 7 Days</h2>
+<div class="chart" id="chart"></div>
+<div id="history"></div>
+</div>
+<div class="card">
+<h2>Reminders</h2>
+<div class="two"><div><label>Food reminder</label><input id="foodReminder" type="time" value="13:00"></div><div><label>Water reminder</label><input id="waterReminder" type="time" value="16:00"></div></div>
+<button class="secondary" id="enableReminders">Enable Reminders</button>
+<p class="note">Reminders work while the app is open or recently used. iPhone may stop background reminders for home-screen web apps.</p>
+</div>
+<div class="card">
+<h2>Settings & Backup</h2>
+<div class="two"><div><label>Daily target (kcal)</label><input id="target" type="number" inputmode="numeric" min="1000" step="50"></div><div><label>Daily protein goal (g)</label><input id="proteinGoal" type="number" inputmode="numeric" min="30" step="5"></div></div><div class="two"><div><label>Weight (kg)</label><input id="weight" type="number" inputmode="decimal" min="30" step="0.1"></div></div>
+<button class="secondary" id="exportBtn">Create Backup</button>
+<label>Restore Backup</label>
+<input id="importFile" type="file" accept="application/json">
+<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 6.</p>
+</div>
+</section>
+</main>
+
+<nav>
+<button class="on" data-go="home"><span>⌂</span>Today</button>
+<button data-go="food"><span>＋</span>Food</button>
+<button data-go="exercise"><span>↗</span>Exercise</button>
+<button data-go="routine"><span>◷</span>Routine</button>
+<button data-go="record"><span>☰</span>History</button>
+</nav>
+
+<div class="modal" id="editModal">
+<div class="sheet">
+<div class="grab"></div>
+<h2>Edit Entry</h2>
+<p class="note" id="editHint"></p>
+<label>Name</label><input id="editName">
+<div class="two">
+<div><label id="editKcalLabel">Calories</label><input id="editKcal" type="number" inputmode="decimal"></div>
+<div><label>Protein (g)</label><input id="editProtein" type="number" inputmode="decimal"></div>
+</div>
+<label>Meal</label>
+<select id="editMeal"><option>Morning</option><option>Breakfast</option><option>Office</option><option>Lunch</option><option>Evening</option><option>Dinner</option><option>Snack</option><option>Exercise</option></select>
+<button class="primary" id="saveEdit">Save Changes</button>
+<button class="secondary" id="cancelEdit">Close</button>
+<button class="secondary" id="deleteEdit" style="color:var(--red);background:#fee2e2">Delete This Entry</button>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const FOODS=[
+['Breads','Roti',105,3,'1 roti'],['Breads','Missi roti',130,4,'1 roti'],['Breads','Bajra roti',115,3,'1 roti'],['Breads','Makki roti',120,3,'1 roti'],['Breads','Plain Paratha',180,4,'1 paratha'],['Breads','Aloo Paratha',260,6,'1 paratha'],['Breads','Puri',110,2,'1 puri'],['Breads','Bread Slice',75,3,'1 slice'],['Breads','Brown Bread Slice',70,3,'1 slice'],['Breads','Thepla',150,4,'1 thepla'],
+['Rice & Breakfast','Cooked Rice',200,4,'1 bowl'],['Rice & Breakfast','Jeera Rice',230,4,'1 bowl'],['Rice & Breakfast','Vegetable Pulao',250,5,'1 plate'],['Rice & Breakfast','Vegetable Biryani',320,7,'1 plate'],['Rice & Breakfast','Khichdi',260,8,'1 plate'],['Rice & Breakfast','Curd Rice',240,7,'1 plate'],['Rice & Breakfast','Poha',220,4,'1 plate'],['Rice & Breakfast','Upma',210,5,'1 plate'],['Rice & Breakfast','Idli',60,2,'1 idli'],['Rice & Breakfast','Plain Dosa',170,4,'1 dosa'],['Rice & Breakfast','Masala Dosa',260,6,'1 dosa'],['Rice & Breakfast','Uttapam',220,6,'1 uttapam'],['Rice & Breakfast','Dhokla',45,2,'1 piece'],
+['Lentils & Protein','Arhar Dal',150,8,'1 bowl'],['Lentils & Protein','Moong Dal',140,9,'1 bowl'],['Lentils & Protein','Masoor Dal',150,9,'1 bowl'],['Lentils & Protein','Chana Dal',170,9,'1 bowl'],['Lentils & Protein','Urad Dal',170,9,'1 bowl'],['Lentils & Protein','Rajma',210,11,'1 bowl'],['Lentils & Protein','Chole',220,10,'1 bowl'],['Lentils & Protein','Lobia',190,10,'1 bowl'],['Lentils & Protein','Kadhi',130,5,'1 bowl'],['Lentils & Protein','Soya Curry',180,16,'1 bowl'],['Lentils & Protein','Sprouts',120,8,'1 bowl'],['Lentils & Protein','Boiled Chickpeas',180,9,'1 bowl'],['Lentils & Protein','Paneer',130,9,'50 g'],['Lentils & Protein','Tofu',70,8,'50 g'],['Lentils & Protein','Soya Chunks',105,15,'30 g dry'],
+['Vegetables','Mixed Vegetables',120,3,'1 bowl'],['Vegetables','Aloo Gobi',140,3,'1 bowl'],['Vegetables','Bhindi (Okra)',110,3,'1 bowl'],['Vegetables','Lauki (Bottle Gourd)',80,2,'1 bowl'],['Vegetables','Tori (Ridge Gourd)',80,2,'1 bowl'],['Vegetables','Baingan Bharta',130,3,'1 bowl'],['Vegetables','Spinach Curry',90,4,'1 bowl'],['Vegetables','Methi Aloo',140,4,'1 bowl'],['Vegetables','Gajar Matar',110,3,'1 bowl'],['Vegetables','Beans Curry',100,3,'1 bowl'],['Vegetables','Cabbage Curry',90,3,'1 bowl'],['Vegetables','Pumpkin Curry',100,2,'1 bowl'],['Vegetables','Karela (Bitter Gourd)',90,3,'1 bowl'],['Vegetables','Mushroom Curry',110,5,'1 bowl'],['Vegetables','Aloo Matar',160,4,'1 bowl'],['Vegetables','Jeera Aloo',180,3,'1 bowl'],['Vegetables','Palak Paneer',190,10,'1 bowl'],['Vegetables','Matar Paneer',220,11,'1 bowl'],['Vegetables','Paneer Butter Masala',300,12,'1 bowl'],['Vegetables','Sarson Saag',140,5,'1 bowl'],['Vegetables','Salad (No Dressing)',35,1,'1 plate'],['Vegetables','Raita',80,4,'1 bowl'],
+['Dairy & Nuts','Milk',130,7,'200 ml'],['Dairy & Nuts','Yogurt',60,4,'100 g'],['Dairy & Nuts','Almond, Chickpea & Melon Seed Mix',180,6,'1 small bowl'],['Dairy & Nuts','Almonds',55,2,'7 almonds'],['Dairy & Nuts','Walnuts',90,2,'4 halves'],['Dairy & Nuts','Peanuts',170,7,'30 g'],['Dairy & Nuts','Roasted Chickpeas',130,6,'30 g'],['Dairy & Nuts','Makhana',100,3,'1 bowl'],['Dairy & Nuts','Oats with Milk',240,9,'1 bowl'],['Dairy & Nuts','Cornflakes with Milk',230,7,'1 bowl'],
+['Fruits','Banana',105,1,'1 banana'],['Fruits','Apple',95,0,'1 apple'],['Fruits','Orange',60,1,'1 orange'],['Fruits','Guava',70,2,'1 guava'],['Fruits','Papaya',60,1,'1 bowl'],['Fruits','Mango',150,1,'1 mango'],['Fruits','Grapes',90,1,'1 bowl'],['Fruits','Watermelon',45,1,'1 bowl'],['Fruits','Pear',100,1,'1 pear'],['Fruits','Pomegranate',120,2,'1 bowl seeds'],
+['Snack','Samosa',260,4,'1 samosa'],['Snack','Pakode',220,5,'1 plate'],['Snack','Vegetable Sandwich',240,7,'1 sandwich'],['Snack','Namkeen',150,3,'30 g'],['Snack','Biscuits',70,1,'2 biscuits'],['Snack','Mathri',120,2,'2 mathri'],['Snack','Roasted Makhana',110,3,'1 bowl'],['Snack','Fruit Chaat',120,2,'1 bowl'],['Snack','Sprout Chaat',140,8,'1 bowl'],
+['Drinks & Sweets','Tea with Sugar',90,2,'1 cup'],['Drinks & Sweets','Tea without Sugar',20,1,'1 cup'],['Drinks & Sweets','Coffee with Sugar',110,3,'1 cup'],['Drinks & Sweets','Sweet Lassi',190,7,'1 glass'],['Drinks & Sweets','Salted Chaas',60,3,'1 glass'],['Drinks & Sweets','Fruit Juice',130,1,'1 glass'],['Drinks & Sweets','Jaggery',77,0,'20 g'],['Drinks & Sweets','Sugar',16,0,'1 tsp'],['Drinks & Sweets','Honey',64,0,'1 tbsp'],['Drinks & Sweets','Indian Sweet',180,3,'1 piece'],['Drinks & Sweets','Ice Cream',210,4,'1 scoop'],
+['Full Meals','Light Home Thali',520,18,'1 thali'],['Full Meals','Regular Home Thali',700,22,'1 thali'],['Full Meals','Dal, Roti & Vegetables',560,19,'1 meal'],['Full Meals','Rajma Rice',520,16,'1 plate'],['Full Meals','Chole Rice',540,15,'1 plate'],['Full Meals','Khichdi & Yogurt',330,12,'1 plate'],['Full Meals','Outside Vegetarian Meal',850,24,'1 meal'],
+['Breads','Garlic Naan',290,7,'1 naan'],['Breads','Butter Naan',320,7,'1 naan'],['Breads','Tandoori Roti',120,4,'1 roti'],['Breads','Rumali Roti',110,3,'1 roti'],['Breads','Bhatura',280,6,'1 bhatura'],['Breads','Kulcha',220,6,'1 kulcha'],
+['Rice & Breakfast','Vegetable Fried Rice',320,7,'1 plate'],['Rice & Breakfast','Schezwan Fried Rice',360,7,'1 plate'],['Rice & Breakfast','Hakka Noodles',340,8,'1 plate'],['Rice & Breakfast','Vegetable Maggi',380,9,'1 packet'],['Rice & Breakfast','Pasta White Sauce',420,13,'1 plate'],['Rice & Breakfast','Pasta Red Sauce',350,11,'1 plate'],['Rice & Breakfast','Sabudana Khichdi',300,4,'1 plate'],['Rice & Breakfast','Daliya',220,7,'1 bowl'],['Rice & Breakfast','Rava Idli',80,3,'1 idli'],['Rice & Breakfast','Medu Vada',150,4,'1 vada'],['Rice & Breakfast','Aloo Bonda',180,4,'1 piece'],['Rice & Breakfast','Bread Pakoda',260,6,'1 piece'],
+['Lentils & Protein','Dal Tadka',180,9,'1 bowl'],['Lentils & Protein','Dal Makhani',260,10,'1 bowl'],['Lentils & Protein','Panchmel Dal',200,11,'1 bowl'],['Lentils & Protein','Sambar',130,6,'1 bowl'],['Lentils & Protein','Rasam',60,2,'1 bowl'],['Lentils & Protein','Chana Masala',230,10,'1 bowl'],['Lentils & Protein','Pindi Chole',250,11,'1 bowl'],['Lentils & Protein','Sprouted Moong Salad',150,9,'1 bowl'],['Lentils & Protein','Protein Salad',220,14,'1 bowl'],
+['Vegetables','Malai Kofta',340,9,'1 bowl'],['Vegetables','Kadhai Paneer',300,13,'1 bowl'],['Vegetables','Shahi Paneer',320,12,'1 bowl'],['Vegetables','Paneer Tikka',260,18,'1 plate'],['Vegetables','Vegetable Jalfrezi',170,5,'1 bowl'],['Vegetables','Aloo Beans',150,4,'1 bowl'],['Vegetables','Aloo Shimla Mirch',150,3,'1 bowl'],['Vegetables','Corn Sabzi',180,5,'1 bowl'],['Vegetables','Baby Corn Sabzi',140,4,'1 bowl'],['Vegetables','Kathal Sabzi',170,4,'1 bowl'],['Vegetables','Arbi Sabzi',190,3,'1 bowl'],['Vegetables','Surti Undhiyu',280,8,'1 bowl'],['Vegetables','Pav Bhaji',420,10,'1 plate'],['Vegetables','Misal Pav',450,14,'1 plate'],['Vegetables','Chole Bhature',650,18,'1 plate'],['Vegetables','Raj Kachori',380,9,'1 plate'],['Vegetables','Dahi Bhalla',260,9,'1 plate'],['Vegetables','Aloo Tikki Chaat',320,7,'1 plate'],
+['Dairy & Nuts','Greek Yogurt',100,10,'100 g'],['Dairy & Nuts','Cottage Cheese',110,12,'100 g'],['Dairy & Nuts','Cheese Slice',60,4,'1 slice'],['Dairy & Nuts','Butter',100,0,'1 tbsp'],['Dairy & Nuts','Ghee',120,0,'1 tbsp'],['Dairy & Nuts','Cashews',160,5,'30 g'],['Dairy & Nuts','Pistachios',160,6,'30 g'],['Dairy & Nuts','Raisins',90,1,'30 g'],['Dairy & Nuts','Dates',80,1,'3 dates'],['Dairy & Nuts','Flax Seeds',55,2,'1 tbsp'],['Dairy & Nuts','Chia Seeds',60,2,'1 tbsp'],['Dairy & Nuts','Pumpkin Seeds',80,4,'1 tbsp'],['Dairy & Nuts','Peanut Butter',95,4,'1 tbsp'],['Dairy & Nuts','Protein Powder',120,24,'1 scoop'],
+['Fruits','Kiwi',45,1,'1 kiwi'],['Fruits','Pineapple',80,1,'1 bowl'],['Fruits','Peach',60,1,'1 peach'],['Fruits','Plum',45,1,'1 plum'],['Fruits','Cherries',90,1,'1 bowl'],['Fruits','Strawberries',50,1,'1 bowl'],['Fruits','Blueberries',85,1,'1 bowl'],['Fruits','Coconut Water',45,0,'1 glass'],['Fruits','Sugarcane Juice',180,0,'1 glass'],
+['Snacks','French Fries',320,4,'1 plate'],['Snacks','Potato Chips',160,2,'30 g'],['Snacks','Nachos with Cheese',380,8,'1 plate'],['Snacks','Vegetable Burger',450,12,'1 burger'],['Snacks','Paneer Burger',520,18,'1 burger'],['Snacks','Vegetable Pizza',280,11,'1 slice'],['Snacks','Paneer Pizza',330,15,'1 slice'],['Snacks','Grilled Sandwich',320,10,'1 sandwich'],['Snacks','Spring Rolls',240,6,'2 rolls'],['Snacks','Momos Steamed',220,7,'6 momos'],['Snacks','Momos Fried',320,7,'6 momos'],['Snacks','Dhokla Sandwich',240,8,'1 piece'],['Snacks','Khandvi',180,6,'1 plate'],['Snacks','Fafda Jalebi',520,8,'1 plate'],
+['Drinks & Sweets','Cold Coffee',220,6,'1 glass'],['Drinks & Sweets','Masala Chai',100,2,'1 cup'],['Drinks & Sweets','Green Tea',2,0,'1 cup'],['Drinks & Sweets','Black Coffee',5,0,'1 cup'],['Drinks & Sweets','Mango Shake',280,7,'1 glass'],['Drinks & Sweets','Banana Shake',260,8,'1 glass'],['Drinks & Sweets','Cold Drink',140,0,'330 ml'],['Drinks & Sweets','Gulab Jamun',300,5,'2 pieces'],['Drinks & Sweets','Rasgulla',220,5,'2 pieces'],['Drinks & Sweets','Jalebi',300,3,'100 g'],['Drinks & Sweets','Ladoo',180,3,'1 piece'],['Drinks & Sweets','Barfi',220,5,'1 piece'],['Drinks & Sweets','Kheer',240,7,'1 bowl'],['Drinks & Sweets','Halwa',320,5,'1 bowl'],['Drinks & Sweets','Chocolate',160,2,'30 g'],['Drinks & Sweets','Cookies',140,2,'2 cookies'],
+['Full Meals','South Indian Thali',750,20,'1 thali'],['Full Meals','Gujarati Thali',800,22,'1 thali'],['Full Meals','Punjabi Thali',900,28,'1 thali'],['Full Meals','Biryani with Raita',620,16,'1 plate'],['Full Meals','Noodles with Manchurian',650,15,'1 plate'],['Full Meals','Pizza Meal',850,28,'1 meal'],['Full Meals','Burger Meal',900,24,'1 meal']
+
+];
+const EXERCISES=[
+['Slow Walk',3.5],['Brisk Walk',5],['Resistance Bands',5],['Bodyweight Exercise',6],['Yoga',3],['Stretching',2.5],['Household Work',3.7],['Sweeping & Mopping',4.2],['Stair Climbing',9],['Cycling (Moderate)',8],['Cycling (Fast)',10],['Light Running',11],['Skipping Rope',12],['Swimming',9],['Farm or Garden Work',5.5]
+];
+const ROUTINE=[
+['5:30','Wake Up','Warm water and freshen up'],
+['Morning','Almond & Chickpea Mix','About 7 almonds, 10–15 chickpeas, 10 melon seeds with 200 ml milk'],
+['Morning','Household Work & Cooking','Sweeping on alternate days, cook vegetables daily, bath and home temple'],
+['8:30','Leave for Office','Usually no breakfast, jaggery at office'],
+['Lunch','Lunch','4 rotis, vegetables, yogurt when available'],
+['6:00','Return Home','Rest for a while'],
+['6:15','Walk or Bands (Suggested)','20-minute walk or 15 minutes of resistance bands; add only when done'],
+['7:00','Dinner','4 rotis, vegetables and milk'],
+['8:30','Sleep','About a 9-hour sleep window']
+];
+const NUTRIENT_INFO=[
+['protein','Protein','g',90],['carbs','Carbs','g',250],['fat','Fat','g',65],['fiber','Fiber','g',30],
+['calcium','Calcium','mg',1000],['iron','Iron','mg',19],['vitC','Vitamin C','mg',80],['vitA','Vitamin A','mcg',900],
+['vitD','Vitamin D','IU',600],['b12','Vitamin B12','mcg',2.4],['potassium','Potassium','mg',3500],['folate','Folate','mcg',300]
+];
+const KEY='khanaExerciseTrackerV1';
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||{target:1900,weight:82,days:{},customFoods:[],water:{},weightLog:{},favorites:[],dailyMeta:{},reminders:{},proteinGoal:95,lastBackup:''};state.proteinGoal=state.proteinGoal||95;state.lastBackup=state.lastBackup||'';state.water=state.water||{};state.weightLog=state.weightLog||{};state.favorites=state.favorites||[];state.dailyMeta=state.dailyMeta||{};state.reminders=state.reminders||{};
+if(!state.days[todayKey()])state.days[todayKey()]=[];
+const $=id=>document.getElementById(id);
+const allFoods=()=>FOODS.concat(state.customFoods||[]);
+function nutrientEstimate(food,qty=1){
+ const cat=food[0],name=food[1].toLowerCase(),kcal=food[2],protein=food[3];
+ let n={protein,carbs:Math.round(kcal*.11),fat:Math.round(kcal*.025),fiber:1,calcium:25,iron:.7,vitC:2,vitA:15,vitD:0,b12:0,potassium:160,folate:25};
+ if(cat==='Breads')Object.assign(n,{carbs:20,fat:2,fiber:3,calcium:20,iron:1.2,potassium:90,folate:30});
+ if(cat==='Rice & Breakfast')Object.assign(n,{carbs:42,fat:4,fiber:2,calcium:25,iron:1,potassium:120,folate:35});
+ if(cat==='Lentils & Protein')Object.assign(n,{carbs:24,fat:4,fiber:6,calcium:55,iron:2.6,vitC:3,potassium:430,folate:150});
+ if(cat==='Vegetables')Object.assign(n,{carbs:13,fat:5,fiber:4,calcium:55,iron:1.4,vitC:28,vitA:180,potassium:380,folate:70});
+ if(cat==='Dairy & Nuts')Object.assign(n,{carbs:12,fat:6,fiber:1,calcium:230,iron:.4,vitA:70,vitD:15,b12:.8,potassium:330,folate:15});
+ if(cat==='Fruits')Object.assign(n,{carbs:22,fat:0,fiber:3,calcium:25,iron:.4,vitC:45,vitA:60,potassium:300,folate:30});
+ if(cat==='Snack')Object.assign(n,{carbs:28,fat:10,fiber:2,calcium:30,iron:1,potassium:160,folate:30});
+ if(cat==='Drinks & Sweets')Object.assign(n,{carbs:20,fat:2,fiber:0,calcium:70,iron:.2,vitC:5,vitA:30,vitD:5,b12:.25,potassium:170,folate:8});
+ if(cat==='Full Meals')Object.assign(n,{carbs:85,fat:18,fiber:9,calcium:170,iron:4.5,vitC:25,vitA:220,b12:.5,potassium:850,folate:180});
+ if(name.includes('palak')||name.includes('sarso')||name.includes('methi'))Object.assign(n,{calcium:150,iron:3.5,vitC:35,vitA:650,folate:180});
+ if(name.includes('paneer'))Object.assign(n,{carbs:5,fat:12,calcium:240,b12:.5,potassium:130});
+ if(name.includes('doodh')||name.includes('dahi')||name.includes('lassi')||name.includes('chaas'))Object.assign(n,{calcium:240,b12:.9,vitD:name.includes('doodh')?20:5});
+ if(name.includes('badam')||name.includes('akhrot')||name.includes('moongfali'))Object.assign(n,{carbs:6,fat:15,fiber:3,calcium:70,iron:1.2,potassium:220,folate:35});
+ if(name.includes('santra')||name.includes('amrood')||name.includes('anaar'))n.vitC=70;
+ if(name.includes('gajar')||name.includes('kaddu')||name.includes('aam')||name.includes('papita'))n.vitA=550;
+ if(name.includes('soya'))Object.assign(n,{carbs:9,fat:5,fiber:5,calcium:110,iron:3.5,potassium:500,folate:120});
+ Object.keys(n).forEach(k=>n[k]=Math.round(n[k]*qty*10)/10);
+ return n;
+}
+function foodEntry(food,qty,meal){return{type:'food',name:food[1]+' × '+qty+' ('+food[4]+')',kcal:Math.round(food[2]*qty),protein:Math.round(food[3]*qty*10)/10,nutrients:nutrientEstimate(food,qty),meal}}
+function findFood(name){return allFoods().find(f=>f[1]===name)}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function entries(){return state.days[todayKey()]||[]}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function addEntry(e,msg){entries().push({id:Date.now()+Math.random(),...e});save();render();toast(msg||'Added')}
+function totals(list){return list.reduce((a,e)=>{a.intake+=e.kcal||0;a.burn+=e.burn||0;a.protein+=e.protein||0;if(e.nutrients)Object.keys(a.nutrients).forEach(k=>a.nutrients[k]+=e.nutrients[k]||0);else if(e.protein)a.nutrients.protein+=e.protein;return a},{intake:0,burn:0,protein:0,nutrients:Object.fromEntries(NUTRIENT_INFO.map(x=>[x[0],0]))})}
+function go(name){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ $('screen-'+name).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===name));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+let selectedCategory='All',selectedFoodIndex=0,selectedExercise=0;
+function renderChips(){
+ const cats=['All',...new Set(allFoods().map(f=>f[0]))];
+ $('chips').innerHTML=cats.map(c=>'<button class="chip '+(c===selectedCategory?'on':'')+'" data-cat="'+c+'">'+c+'</button>').join('');
+ document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.cat;renderChips();renderFoods()});
+}
+function renderFoods(){
+ const q=$('search').value.trim().toLowerCase();
+ const list=allFoods().map((f,i)=>({f,i})).filter(x=>(selectedCategory==='All'||x.f[0]===selectedCategory)&&(!q||x.f[1].toLowerCase().includes(q)||x.f[0].toLowerCase().includes(q)));
+ if(list.length&&!list.some(x=>x.i===selectedFoodIndex))selectedFoodIndex=list[0].i;
+ $('foodList').innerHTML=list.length?list.map(x=>'<div class="item '+(x.i===selectedFoodIndex?'on':'')+'"><button class="itemmain" data-food="'+x.i+'"><b>'+x.f[1]+'</b><small>'+x.f[4]+' · protein '+x.f[3]+'g</small></button><span class="kcal">'+x.f[2]+' kcal</span><button class="fav '+(state.favorites.includes(x.f[1])?'on':'')+'" data-fav="'+x.f[1]+'" aria-label="Favorite">★</button></div>').join(''):'<p class="note">Food not found. You can create your own food below.</p>';
+ document.querySelectorAll('[data-food]').forEach(b=>b.onclick=()=>{selectedFoodIndex=Number(b.dataset.food);renderFoods()});
+ document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{const n=b.dataset.fav;state.favorites=state.favorites.includes(n)?state.favorites.filter(x=>x!==n):[...state.favorites,n];save();renderFoods();toast(state.favorites.includes(n)?'Added to favorites':'Removed from favorites')});
+ foodPreview();
+}
+function selectedFood(){return allFoods()[selectedFoodIndex]}
+function foodPreview(){
+ const f=selectedFood();if(!f){$('foodPreview').textContent='Select a food first';return}
+ const q=Math.max(0,Number($('foodQty').value)||0);const n=nutrientEstimate(f,q);
+ $('foodPreview').innerHTML=f[1]+' × '+q+'<br>'+Math.round(f[2]*q)+' kcal · protein '+n.protein+'g · fiber '+n.fiber+'g<br>calcium '+n.calcium+'mg · iron '+n.iron+'mg · Vitamin C '+n.vitC+'mg';
+}
+function renderExercises(){
+ $('exerciseList').innerHTML=EXERCISES.map((e,i)=>'<button class="item '+(i===selectedExercise?'on':'')+'" data-ex="'+i+'"><span><b>'+e[0]+'</b><small>about '+Math.round(e[1]*(state.weight/82)*10)/10+' kcal per minute</small></span><span class="kcal">Select</span></button>').join('');
+ document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{selectedExercise=Number(b.dataset.ex);renderExercises()});
+ exercisePreview();
+}
+function exerciseBurned(){
+ const e=EXERCISES[selectedExercise];const min=Math.max(0,Number($('exerciseMin').value)||0);
+ return{e,min,burn:Math.round(e[1]*min*(state.weight/82)*Number($('intensity').value))};
+}
+function exercisePreview(){const x=exerciseBurned();$('exercisePreview').textContent=x.e[0]+' '+x.min+' minutes = about '+x.burn+' kcal burneded'}
+function entryHTML(e){
+ return '<div class="entry"><div><b>'+e.name+'</b><small>'+(e.meal||'Exercise')+' · '+(e.burn?e.burn+' kcal burneded':(e.kcal||0)+' kcal · protein '+(e.protein||0)+'g')+'</small></div><div class="entrybtns"><button class="mini edit" data-edit="'+e.id+'">Edit</button><button class="mini del" data-del="'+e.id+'">Delete</button></div></div>';
+}
+function bindEntryButtons(){
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+   const e=entries().find(x=>String(x.id)===b.dataset.del);
+   if(confirm((e?e.name:'Entry')+' delete this entry?')){state.days[todayKey()]=entries().filter(x=>String(x.id)!==b.dataset.del);save();render();toast('Entry deleted')}
+ });
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
+}
+let editingId=null;
+function openEdit(id){
+ const e=entries().find(x=>String(x.id)===String(id));if(!e)return;
+ editingId=e.id;
+ $('editHint').textContent=e.burn?'This is an exercise entry. Changing burned calories will update the net total for today.':'This is a food entry. Changing calories will also adjust the vitamins.';
+ $('editName').value=e.name;
+ $('editKcalLabel').textContent=e.burn?'Burneded Calories':'Calories';
+ $('editKcal').value=e.burn||e.kcal||0;
+ $('editProtein').value=e.protein||0;
+ $('editProtein').disabled=!!e.burn;
+ $('editMeal').value=e.meal||'Exercise';
+ $('editModal').classList.add('open');
+}
+function closeEdit(){$('editModal').classList.remove('open');editingId=null}
+$('cancelEdit').onclick=closeEdit;
+$('editModal').addEventListener('click',e=>{if(e.target.id==='editModal')closeEdit()});
+$('saveEdit').onclick=()=>{
+ const e=entries().find(x=>String(x.id)===String(editingId));if(!e)return;
+ const oldKcal=e.kcal||0;const newVal=Math.max(0,Number($('editKcal').value)||0);
+ e.name=$('editName').value.trim()||e.name;
+ e.meal=$('editMeal').value;
+ if(e.burn){e.burn=Math.round(newVal)}
+ else{
+   e.kcal=Math.round(newVal);
+   const ratio=oldKcal?newVal/oldKcal:1;
+   if(e.nutrients)Object.keys(e.nutrients).forEach(k=>e.nutrients[k]=Math.round(e.nutrients[k]*ratio*10)/10);
+   e.protein=Math.max(0,Number($('editProtein').value)||0);
+   if(e.nutrients)e.nutrients.protein=e.protein;
+ }
+ save();closeEdit();render();toast('Entry updated');
+};
+$('deleteEdit').onclick=()=>{
+ const e=entries().find(x=>String(x.id)===String(editingId));
+ if(e&&confirm(e.name+' delete this entry?')){state.days[todayKey()]=entries().filter(x=>String(x.id)!==String(editingId));save();closeEdit();render();toast('Entry deleted')}
+};
+function render(){
+ const t=totals(entries());const net=t.intake-t.burn;
+ $('dateLine').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+ $('intake').textContent=t.intake+' kcal';$('burn').textContent=t.burn+' kcal';$('net').textContent=net;
+ $('protein').textContent=(Math.round(t.protein*10)/10)+'g';$('targetText').textContent=state.target+' kcal';
+ $('left').textContent=net<=state.target?(state.target-net)+' left':(net-state.target)+' over';
+ const pct=Math.min(100,Math.max(0,net/state.target*100));
+ $('ring').style.strokeDashoffset=339.3-(339.3*pct/100);
+ $('nutrients').innerHTML=NUTRIENT_INFO.map(info=>{
+   const val=Math.round((t.nutrients[info[0]]||0)*10)/10;const p=Math.min(100,Math.round(val/info[3]*100));
+   return '<div class="nutrient"><b><span>'+info[1]+'</span><small>'+val+' '+info[2]+'</small></b><div class="nbar"><div class="nfill" style="width:'+p+'% of daily need"></div></div><small>About  '+p+'% of daily need</small></div>';
+ }).join('');
+ const listHTML=entries().length?entries().slice().reverse().map(entryHTML).join(''):'<p class="note">Nothing added yet today. Add food or exercise.</p>';
+ $('homeEntries').innerHTML=listHTML;$('entries').innerHTML=listHTML;bindEntryButtons();
+ const days=Object.keys(state.days).sort().reverse().slice(0,7);
+ $('history').innerHTML=days.map(d=>{const x=totals(state.days[d]);return '<div class="history"><span>'+d+'</span><span>Consumed '+x.intake+'</span><b>Net '+(x.intake-x.burn)+'</b></div>'}).join('');
+ const glasses=state.water[todayKey()]||0;
+ $('water').innerHTML=Array.from({length:8},(_,i)=>'<button class="glass '+(i<glasses?'on':'')+'" data-water="'+(i+1)+'" aria-label="Water glass '+(i+1)+'"></button>').join('');
+ document.querySelectorAll('[data-water]').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.water);state.water[todayKey()]=(state.water[todayKey()]===n?n-1:n);save();render()});
+ $('waterText').textContent=glasses+' glasses today';
+ $('todayWeight').value=state.weightLog[todayKey()]||'';
+ const weightDays=Object.keys(state.weightLog).sort();const lastWeightDay=weightDays[weightDays.length-1];
+ $('lastWeight').textContent=lastWeightDay?('Last recorded: '+state.weightLog[lastWeightDay]+' kg on '+lastWeightDay+'. Daily weighing is not needed.'):'No weight recorded yet. Once a week, in the morning, is enough.';
+ const meta=state.dailyMeta[todayKey()]||{};$('sleep').value=meta.sleep||'';$('steps').value=meta.steps||'';
+ let streak=0;const cursor=new Date(realTodayKey()+'T12:00:00');while(true){const k=cursor.getFullYear()+'-'+String(cursor.getMonth()+1).padStart(2,'0')+'-'+String(cursor.getDate()).padStart(2,'0');if((state.days[k]||[]).length){streak++;cursor.setDate(cursor.getDate()-1)}else break}
+ $('streak').textContent=streak+(streak===1?' day':' days');
+ $('bmi').textContent=(state.weight/(1.727*1.727)).toFixed(1);
+ const last7=Object.keys(state.days).sort().slice(-7);const avgs=last7.map(d=>totals(state.days[d]));
+ $('weekAvg').textContent=(last7.length?Math.round(avgs.reduce((a,x)=>a+x.intake-x.burn,0)/last7.length):0)+' kcal';
+ $('proteinAvg').textContent=(last7.length?Math.round(avgs.reduce((a,x)=>a+x.protein,0)/last7.length):0)+'g';
+ const chartDays=Object.keys(state.days).sort().slice(-7);
+ const maxNet=Math.max(state.target,...chartDays.map(d=>{const x=totals(state.days[d]);return x.intake-x.burn}),1);
+ $('chart').innerHTML=chartDays.map(d=>{const x=totals(state.days[d]);const net=Math.max(0,x.intake-x.burn);return '<div class="barwrap"><div>'+net+'</div><div class="chartbar" style="height:'+Math.max(5,net/maxNet*82)+'px"></div><div>'+d.slice(5)+'</div></div>'}).join('');
+ $('entryDate').value=selectedDate;
+ $('proteinLeft').textContent=Math.max(0,state.proteinGoal-t.protein)+'g left of '+state.proteinGoal+'g';
+ const backupDue=!state.lastBackup||(Date.now()-new Date(state.lastBackup).getTime()>7*86400000);
+ $('backupReminder').style.display=backupDue?'block':'none';
+ $('backupText').textContent=state.lastBackup?('Last backup was on '+state.lastBackup.slice(0,10)+'. Create a new backup to protect your record.'):'You have not created a backup yet. Create one to protect your record.';
+ $('target').value=state.target;$('weight').value=state.weight;$('proteinGoal').value=state.proteinGoal;
+ renderExercises();
+}
+$('search').oninput=renderFoods;$('foodQty').oninput=foodPreview;
+$('qtyMinus').onclick=()=>{$('foodQty').value=Math.max(.25,(Number($('foodQty').value)||1)-.25);foodPreview()};
+$('qtyPlus').onclick=()=>{$('foodQty').value=(Number($('foodQty').value)||0)+.25;foodPreview()};
+$('minMinus').onclick=()=>{$('exerciseMin').value=Math.max(1,(Number($('exerciseMin').value)||1)-5);exercisePreview()};
+$('minPlus').onclick=()=>{$('exerciseMin').value=(Number($('exerciseMin').value)||0)+5;exercisePreview()};
+$('exerciseMin').oninput=exercisePreview;$('intensity').onchange=exercisePreview;
+$('addFood').onclick=()=>{const f=selectedFood();const q=Math.max(0,Number($('foodQty').value)||0);if(!f||!q)return;addEntry(foodEntry(f,q,$('meal').value),'Food added');go('home')};
+$('addCustom').onclick=()=>{
+ const name=$('customName').value.trim();const kcal=Number($('customKcal').value);
+ if(!name||!kcal)return alert('Enter a name and calories');
+ const food=['My Foods',name,kcal,Number($('customProtein').value)||0,$('customUnit').value.trim()||'1 portion'];
+ state.customFoods.push(food);save();renderChips();addEntry(foodEntry(food,1,$('meal').value),'Your food was added');go('home');
+};
+$('addExercise').onclick=()=>{const x=exerciseBurned();if(!x.min)return;addEntry({type:'exercise',name:x.e[0]+' '+x.min+' minute',burn:x.burn,meal:'Exercise'},'Exercise added');go('home')};
+$('addMorning').onclick=()=>{addEntry(foodEntry(findFood('Almond, Chickpea & Melon Seed Mix'),1,'Morning'));addEntry(foodEntry(findFood('Milk'),1,'Morning'),'Morning food added');go('home')};
+$('addLunch').onclick=()=>{addEntry(foodEntry(findFood('Roti'),4,'Lunch'));addEntry(foodEntry(findFood('Mixed Vegetables'),1,'Lunch'));addEntry(foodEntry(findFood('Yogurt'),1,'Lunch'),'Lunch added');go('home')};
+$('addDinner').onclick=()=>{addEntry(foodEntry(findFood('Roti'),4,'Dinner'));addEntry(foodEntry(findFood('Mixed Vegetables'),1,'Dinner'));addEntry(foodEntry(findFood('Milk'),1,'Dinner'),'Dinner added');go('home')};
+$('clearToday').onclick=()=>{if(confirm("Clear all of today's entries?")){state.days[todayKey()]=[];save();render();toast("Today's entries cleared")}};
+$('entryDate').onchange=e=>{selectedDate=e.target.value||realTodayKey();render();toast(selectedDate===realTodayKey()?'Showing today':'Showing '+selectedDate)};
+$('proteinGoal').onchange=e=>{state.proteinGoal=Math.max(30,Number(e.target.value)||95);save();render()};
+$('backupNow').onclick=()=>$('exportBtn').click();
+$('target').onchange=e=>{state.target=Math.max(1000,Number(e.target.value)||1900);save();render()};
+$('weight').onchange=e=>{state.weight=Math.max(30,Number(e.target.value)||82);save();render()};
+$('saveWeight').onclick=()=>{const w=Number($('todayWeight').value);if(!w)return;state.weight=w;state.weightLog[todayKey()]=w;save();render();toast('Weight saved')};
+
+$('repeatYesterday').onclick=()=>{
+ const d=new Date(selectedDate+'T12:00:00');d.setDate(d.getDate()-1);
+ const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const yesterday=(state.days[k]||[]).filter(e=>e.kcal);
+ if(!yesterday.length)return toast('No food found yesterday');
+ yesterday.forEach(e=>entries().push({...e,id:Date.now()+Math.random()}));
+ save();render();toast("Yesterday's food added");
+};
+$('favoritesOnly').onclick=()=>{
+ if(!state.favorites.length)return toast('Tap the star on any food first');
+ go('food');$('search').value='';selectedCategory='All';renderChips();
+ const list=allFoods().map((f,i)=>({f,i})).filter(x=>state.favorites.includes(x.f[1]));
+ if(list.length)selectedFoodIndex=list[0].i;
+ $('foodList').innerHTML=list.map(x=>'<div class="item '+(x.i===selectedFoodIndex?'on':'')+'"><button class="itemmain" data-food="'+x.i+'"><b>'+x.f[1]+'</b><small>'+x.f[4]+' · protein '+x.f[3]+'g</small></button><span class="kcal">'+x.f[2]+' kcal</span><button class="fav on" data-fav="'+x.f[1]+'">★</button></div>').join('');
+ document.querySelectorAll('[data-food]').forEach(b=>b.onclick=()=>{selectedFoodIndex=Number(b.dataset.food);renderFoods()});
+ document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{state.favorites=state.favorites.filter(x=>x!==b.dataset.fav);save();renderFoods()});
+ foodPreview();
+};
+$('saveMeta').onclick=()=>{state.dailyMeta[todayKey()]={sleep:Number($('sleep').value)||0,steps:Number($('steps').value)||0};save();toast('Sleep and steps saved')};
+let scannedFood=null,scanStream=null;
+async function lookupBarcode(code){
+ code=String(code||'').replace(/\D/g,'');
+ if(!code)return toast('Enter a barcode number');
+ $('barcodeResult').textContent='Finding product...';
+ try{
+  const res=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json');
+  const data=await res.json();
+  if(!data.product)throw new Error('not found');
+  const p=data.product,n=p.nutriments||{};
+  const kcal=Math.round(n['energy-kcal_serving']||n['energy-kcal_100g']||0);
+  const protein=Math.round((n.proteins_serving||n.proteins_100g||0)*10)/10;
+  const name=p.product_name||p.generic_name||'Scanned Product';
+  const unit=p.serving_size||'100 g';
+  scannedFood=['My Foods',name,kcal,protein,unit];
+  $('barcodeResult').innerHTML='<b>'+name+'</b><br>'+unit+' · '+kcal+' kcal · protein '+protein+'g';
+  $('addBarcode').disabled=false;
+ }catch(e){$('barcodeResult').textContent='Product not found. You can add it as your own food below.';$('addBarcode').disabled=true}
+}
+$('lookupBtn').onclick=()=>lookupBarcode($('barcode').value);
+$('addBarcode').onclick=()=>{if(!scannedFood)return;state.customFoods.push(scannedFood);save();renderChips();addEntry(foodEntry(scannedFood,1,$('meal').value),'Scanned product added');go('home')};
+$('scanBtn').onclick=async()=>{
+ if(!navigator.mediaDevices){toast('Camera is not available here. Enter the barcode number.');return}
+ if(!('BarcodeDetector' in window)){
+  // iPhone Safari fallback: load ZXing barcode reader (internet needed first time, no personal data sent)
+  try{
+   toast('Starting camera scanner...');
+   if(!window.ZXingBrowser){
+    await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js';sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc)});
+   }
+   const video=$('scanVideo');video.style.display='block';
+   const reader=new ZXingBrowser.BrowserMultiFormatReader();
+   const controls=await reader.decodeFromVideoDevice(undefined,video,(result,error,ctrl)=>{
+    if(result){ctrl.stop();video.style.display='none';$('barcode').value=result.getText();lookupBarcode(result.getText())}
+   });
+   setTimeout(()=>{try{controls.stop()}catch(e){}video.style.display='none'},45000);
+  }catch(e){toast('Camera permission was not given, or scanner could not start. Enter the barcode number.')}
+  return;
+ }
+ try{
+  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  const video=$('scanVideo');video.srcObject=scanStream;video.style.display='block';await video.play();
+  const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});
+  const timer=setInterval(async()=>{
+   try{const codes=await detector.detect(video);if(codes.length){clearInterval(timer);scanStream.getTracks().forEach(t=>t.stop());video.style.display='none';$('barcode').value=codes[0].rawValue;lookupBarcode(codes[0].rawValue)}}catch(e){}
+  },500);
+  setTimeout(()=>{clearInterval(timer);if(scanStream)scanStream.getTracks().forEach(t=>t.stop());video.style.display='none'},30000);
+ }catch(e){toast('Camera permission was not given')}
+};
+$('enableReminders').onclick=async()=>{
+ state.reminders={food:$('foodReminder').value,water:$('waterReminder').value};save();
+ if('Notification' in window){const permission=await Notification.requestPermission();toast(permission==='granted'?'Reminders enabled':'Reminder permission not given')}
+ else toast('Reminders saved in the app');
+};
+setInterval(()=>{
+ const now=new Date();const hh=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ if(state.reminders.food===hh)new Notification('Food Tracker',{body:'Time to log your food.'});
+ if(state.reminders.water===hh)new Notification('Food Tracker',{body:'Drink some water and log it.'});
+},60000);
+$('exportBtn').onclick=()=>{state.lastBackup=new Date().toISOString();save();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='khana-tracker-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').onchange=e=>{const file=e.target.files[0];if(!file)return;file.text().then(text=>{const data=JSON.parse(text);if(!data.days)throw new Error('bad');state=data;if(!state.days[todayKey()])state.days[todayKey()]=[];save();renderChips();renderFoods();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}toast('Backup restored')}).catch(()=>alert('This backup file is not valid'))};
+$('routineList').innerHTML=ROUTINE.map(r=>'<div class="time"><div class="clock">'+r[0]+'</div><div class="dot"></div><div class="what"><b>'+r[1]+'</b><span>'+r[2]+'</span></div></div>').join('');
+renderChips();renderFoods();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body></html>
