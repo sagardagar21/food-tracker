@@ -206,11 +206,13 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <section class="screen" id="screen-transactions">
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:center">
-<button class="mini edit" id="transPrev">‹</button><h2 id="transMonth" style="margin:0">Transactions</h2><button class="mini edit" id="transNext">›</button>
-</div>
-<div class="chips" style="margin-top:14px">
+<button class="mini edit" id="transPrev">‹</button><h2 id="transMonth" style="margin:0">Transactions</h2><button class="mini edit" id="transNext">›</button></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:14px">
+<div class="chips">
 <button class="chip on" id="transDaily">Daily</button>
 <button class="chip" id="transMonthly">Monthly</button>
+</div>
+<details style="text-align:right"><summary style="font-size:22px;font-weight:900;cursor:pointer;list-style:none;padding:4px 8px">⋮</summary><button class="secondary" id="clearToday" style="color:var(--red);white-space:nowrap">Clear Today's Entries</button></details>
 </div>
 <label>Choose date</label><input id="transDate" type="date">
 <div class="report" style="margin-top:12px">
@@ -231,7 +233,6 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <h2>Today's Entries</h2>
 <div id="entries"></div>
 <button class="secondary" id="allEntries">Click for all entries</button>
-<button class="secondary" id="clearToday">Clear Today's Entries</button>
 </div>
 <div class="card">
 <h2>Vitamins by Date</h2>
@@ -275,7 +276,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <label>Restore Backup</label>
 <input id="importFile" type="file" accept="application/json">
 <p class="note" id="restoreStatus"></p>
-<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 23.</p>
+<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 24.</p>
 </div>
 </section>
 </main>
