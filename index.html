@@ -125,7 +125,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 </div>
 <div class="card">
 <h2>Weight, Sleep & Steps</h2>
-<div class="two"><div><label>Sleep (hours)</label><input id="sleep" type="number" inputmode="decimal" step="0.5" placeholder="8"></div><div><label>Steps</label><input id="steps" type="number" inputmode="numeric" placeholder="5000"></div></div>
+<div class="two"><div><label>Last night sleep (hours)</label><input id="sleep" type="number" inputmode="decimal" step="0.5" placeholder="8"></div><div><label>Steps</label><input id="steps" type="number" inputmode="numeric" placeholder="5000"></div></div>
 <button class="secondary" id="saveMeta">Save Sleep & Steps</button>
 <label>Weight (kg) — optional, once a week is enough</label>
 <div class="two"><input id="todayWeight" type="number" inputmode="decimal" step="0.1" placeholder="70.0"><button class="secondary" id="saveWeight" style="margin-top:0">Save Weight</button></div><p class="note" id="lastWeight"></p><div style="display:none"></div>
@@ -133,7 +133,8 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <div class="card">
 <h2>Vitamins & Nutrition</h2>
 <div class="nutrients" id="nutrients"></div>
-<p class="note">Vitamin D from food is usually low. Supplements are not included. Values are estimates.</p>
+<button class="secondary" onclick="go('record')">See date-wise vitamins in More</button>
+<p class="note">Today, short view. Vitamin D from food is usually low. Supplements are not included. Values are estimates.</p>
 </div>
 <div class="card">
 <h2>Today's Entries</h2>
@@ -223,7 +224,14 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <div class="card">
 <h2>Today's Entries</h2>
 <div id="entries"></div>
+<button class="secondary" id="allEntries">Click for all entries</button>
 <button class="secondary" id="clearToday">Clear Today's Entries</button>
+</div>
+<div class="card">
+<h2>Vitamins by Date</h2>
+<label>Choose date</label><input id="vitDate" type="date">
+<div class="nutrients" id="vitNutrients" style="margin-top:12px"></div>
+<p class="note">All vitamin bars for the chosen date. Supplements are not included. Values are estimates.</p>
 </div>
 <div class="card">
 <h2>Last 7 Days</h2>
@@ -231,9 +239,11 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <div id="history"></div>
 </div>
 <div class="card">
-<h2>My Routine</h2>
-<div class="timeline" id="routineList"></div>
+<details>
+<summary style="font-size:18px;font-weight:900;cursor:pointer">My Routine — tap to open</summary>
+<div class="timeline" id="routineList" style="margin-top:12px"></div>
 <p class="note">Evening walk and resistance bands are suggestions. Add them only when you do them.</p>
+</details>
 </div>
 <div class="card">
 <h2>How to Use</h2>
@@ -252,7 +262,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <label>Restore Backup</label>
 <input id="importFile" type="file" accept="application/json">
 <p class="note" id="restoreStatus"></p>
-<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 17.</p>
+<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 18.</p>
 </div>
 </section>
 </main>
@@ -262,7 +272,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <button data-go="food"><span>＋</span>Food</button>
 <button data-go="exercise"><span>↗</span>Exercise</button>
 <button data-go="transactions"><span>☰</span>Trans.</button>
-<button data-go="record"><span>↗</span>History</button>
+<button data-go="record"><span>•••</span>More</button>
 </nav>
 
 <div class="modal" id="editModal">
@@ -364,6 +374,7 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show')
 function addEntry(e,msg){entries().push({id:Date.now()+Math.random(),...e});save();render();toast(msg||'Added')}
 function totals(list){return list.reduce((a,e)=>{a.intake+=e.kcal||0;a.burn+=e.burn||0;a.protein+=e.protein||0;if(e.nutrients)Object.keys(a.nutrients).forEach(k=>a.nutrients[k]+=e.nutrients[k]||0);else if(e.protein)a.nutrients.protein+=e.protein;return a},{intake:0,burn:0,protein:0,nutrients:Object.fromEntries(NUTRIENT_INFO.map(x=>[x[0],0]))})}
 function go(name){
+ if(name==='home'){selectedDate=realTodayKey();render()}
  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
  $('screen-'+name).classList.add('active');
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===name));
@@ -502,29 +513,31 @@ $('transDate').onchange=e=>{selectedDate=e.target.value||realTodayKey();transMon
 function shiftTransMonth(n){const d=new Date(transMonthKey+'-01T12:00:00');d.setMonth(d.getMonth()+n);transMonthKey=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderTransactions()}
 $('transPrev').onclick=()=>shiftTransMonth(-1);$('transNext').onclick=()=>shiftTransMonth(1);
 function render(){
- const t=totals(entries());const net=t.intake-t.burn;
+ const todayList=state.days[realTodayKey()]||[];const t=totals(todayList);const net=t.intake-t.burn;
  $('dateLine').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
  $('intake').textContent=t.intake+' kcal';$('burn').textContent=t.burn+' kcal';$('net').textContent=net;
  $('protein').textContent=(Math.round(t.protein*10)/10)+'g';$('targetText').textContent=state.target+' kcal';
  $('left').textContent=net<=state.target?(state.target-net)+' left':(net-state.target)+' over';
  const pct=Math.min(100,Math.max(0,net/state.target*100));
  $('ring').style.strokeDashoffset=339.3-(339.3*pct/100);
- $('nutrients').innerHTML=NUTRIENT_INFO.map(info=>{
+ $('nutrients').innerHTML=NUTRIENT_INFO.slice(0,4).map(info=>{
    const val=Math.round((t.nutrients[info[0]]||0)*10)/10;const p=Math.min(100,Math.round(val/info[3]*100));
    return '<div class="nutrient"><b><span>'+info[1]+'</span><small>'+val+' '+info[2]+'</small></b><div class="nbar"><div class="nfill" style="width:'+p+'%"></div></div><small>About  '+p+'% of daily need</small></div>';
  }).join('');
- const listHTML=entries().length?entries().slice().reverse().map(entryHTML).join(''):'<p class="note">Nothing added yet today. Add food or exercise.</p>';
- $('homeEntries').innerHTML=listHTML;$('entries').innerHTML=listHTML;bindEntryButtons();
+ const listHTML=todayList.length?todayList.slice().reverse().map(e=>entryHTML(e,realTodayKey())).join(''):'<p class="note">Nothing added yet today. Add food or exercise.</p>';
+ $('homeEntries').innerHTML=listHTML;
+ $('entries').innerHTML=todayList.length?todayList.slice().reverse().slice(0,3).map(e=>entryHTML(e,realTodayKey())).join(''):'<p class="note">Nothing added yet today.</p>';
+ bindEntryButtons();
  const days=Object.keys(state.days).sort().reverse().slice(0,7);
  $('history').innerHTML=days.map(d=>{const x=totals(state.days[d]);return '<div class="history"><span>'+d+'</span><span>Consumed '+x.intake+'</span><b>Net '+(x.intake-x.burn)+'</b></div>'}).join('');
- const glasses=state.water[todayKey()]||0;
+ const glasses=state.water[realTodayKey()]||0;
  $('water').innerHTML=Array.from({length:8},(_,i)=>'<button class="glass '+(i<glasses?'on':'')+'" data-water="'+(i+1)+'" aria-label="Water glass '+(i+1)+'"></button>').join('');
- document.querySelectorAll('[data-water]').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.water);state.water[todayKey()]=(state.water[todayKey()]===n?n-1:n);save();render()});
+ document.querySelectorAll('[data-water]').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.water);state.water[realTodayKey()]=(state.water[realTodayKey()]===n?n-1:n);save();render()});
  $('waterText').textContent=glasses+' glasses today';
- $('todayWeight').value=state.weightLog[todayKey()]||'';
+ $('todayWeight').value=state.weightLog[realTodayKey()]||'';
  const weightDays=Object.keys(state.weightLog).sort();const lastWeightDay=weightDays[weightDays.length-1];
  $('lastWeight').textContent=lastWeightDay?('Last recorded: '+state.weightLog[lastWeightDay]+' kg on '+lastWeightDay+'. Daily weighing is not needed.'):'No weight recorded yet. Once a week, in the morning, is enough.';
- const meta=state.dailyMeta[todayKey()]||{};$('sleep').value=meta.sleep||'';$('steps').value=meta.steps||'';
+ const meta=state.dailyMeta[realTodayKey()]||{};$('sleep').value=meta.sleep||'';$('steps').value=meta.steps||'';
  let streak=0;const cursor=new Date(realTodayKey()+'T12:00:00');while(true){const k=cursor.getFullYear()+'-'+String(cursor.getMonth()+1).padStart(2,'0')+'-'+String(cursor.getDate()).padStart(2,'0');if((state.days[k]||[]).length){streak++;cursor.setDate(cursor.getDate()-1)}else break}
  $('streak').textContent=streak+(streak===1?' day':' days');
  $('bmi').textContent=(state.weight/(1.727*1.727)).toFixed(1);
@@ -540,8 +553,19 @@ function render(){
  $('backupReminder').style.display=backupDue?'block':'none';
  $('backupText').textContent=state.lastBackup?('Last backup was on '+state.lastBackup.slice(0,10)+'. Create a new backup to protect your record.'):'You have not created a backup yet. Create one to protect your record.';
  $('target').value=state.target;$('weight').value=state.weight;$('proteinGoal').value=state.proteinGoal;
- renderExercises();renderTransactions();
+ renderExercises();renderTransactions();renderVitamins();
 }
+let vitDate=realTodayKey();
+function renderVitamins(){
+ $('vitDate').value=vitDate;$('vitDate').max=realTodayKey();
+ const vt=totals(state.days[vitDate]||[]);
+ $('vitNutrients').innerHTML=NUTRIENT_INFO.map(info=>{
+   const val=Math.round((vt.nutrients[info[0]]||0)*10)/10;const p=Math.min(100,Math.round(val/info[3]*100));
+   return '<div class="nutrient"><b><span>'+info[1]+'</span><small>'+val+' '+info[2]+'</small></b><div class="nbar"><div class="nfill" style="width:'+p+'%"></div></div><small>About '+p+'% of daily need</small></div>';
+ }).join('');
+}
+$('vitDate').onchange=e=>{vitDate=e.target.value||realTodayKey();renderVitamins()};
+$('allEntries').onclick=()=>go('transactions');
 $('search').oninput=renderFoods;$('foodQty').oninput=foodPreview;
 $('qtyMinus').onclick=()=>{$('foodQty').value=Math.max(.25,(Number($('foodQty').value)||1)-.25);foodPreview()};
 $('qtyPlus').onclick=()=>{$('foodQty').value=(Number($('foodQty').value)||0)+.25;foodPreview()};
@@ -559,13 +583,13 @@ $('addExercise').onclick=()=>{const x=exerciseBurned();if(!x.min)return;addEntry
 $('addMorning').onclick=()=>{addEntry(foodEntry(findFood('Almond, Chickpea & Melon Seed Mix'),1,'Morning'));addEntry(foodEntry(findFood('Milk'),1,'Morning'),'Morning food added');go('home')};
 $('addLunch').onclick=()=>{addEntry(foodEntry(findFood('Roti'),4,'Lunch'));addEntry(foodEntry(findFood('Mixed Vegetables'),1,'Lunch'));addEntry(foodEntry(findFood('Yogurt'),1,'Lunch'),'Lunch added');go('home')};
 $('addDinner').onclick=()=>{addEntry(foodEntry(findFood('Roti'),4,'Dinner'));addEntry(foodEntry(findFood('Mixed Vegetables'),1,'Dinner'));addEntry(foodEntry(findFood('Milk'),1,'Dinner'),'Dinner added');go('home')};
-$('clearToday').onclick=()=>{if(confirm("Clear all of today's entries?")){state.days[todayKey()]=[];save();render();toast("Today's entries cleared")}};
+$('clearToday').onclick=()=>{if(confirm("Clear all of today's entries?")){state.days[realTodayKey()]=[];save();render();toast("Today's entries cleared")}};
 const setEntryDate=e=>{selectedDate=e.target.value||realTodayKey();if(!state.days[selectedDate])state.days[selectedDate]=[];save();render();toast(selectedDate===realTodayKey()?'Showing today':'Showing '+selectedDate)};$('entryDate').onchange=setEntryDate;$('exerciseDate').onchange=setEntryDate;
 $('proteinGoal').onchange=e=>{state.proteinGoal=Math.max(30,Number(e.target.value)||95);save();render()};
 $('backupNow').onclick=()=>$('exportBtn').click();
 $('target').onchange=e=>{state.target=Math.max(1000,Number(e.target.value)||1900);save();render()};
 $('weight').onchange=e=>{state.weight=Math.max(30,Number(e.target.value)||82);save();render()};
-$('saveWeight').onclick=()=>{const w=Number($('todayWeight').value);if(!w)return;state.weight=w;state.weightLog[todayKey()]=w;save();render();toast('Weight saved')};
+$('saveWeight').onclick=()=>{const w=Number($('todayWeight').value);if(!w)return;state.weight=w;state.weightLog[realTodayKey()]=w;save();render();toast('Weight saved')};
 
 $('repeatYesterday').onclick=()=>{
  const d=new Date(selectedDate+'T12:00:00');d.setDate(d.getDate()-1);
@@ -584,7 +608,7 @@ $('favoritesOnly').onclick=()=>{
  document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{state.favorites=state.favorites.filter(x=>x!==b.dataset.fav);save();renderFoods()});
  foodPreview();
 };
-$('saveMeta').onclick=()=>{state.dailyMeta[todayKey()]={sleep:Number($('sleep').value)||0,steps:Number($('steps').value)||0};save();toast('Sleep and steps saved')};
+$('saveMeta').onclick=()=>{state.dailyMeta[realTodayKey()]={sleep:Number($('sleep').value)||0,steps:Number($('steps').value)||0};save();toast('Sleep and steps saved')};
 let scannedFood=null,scanStream=null;
 async function lookupBarcode(code){
  code=String(code||'').replace(/\D/g,'');
