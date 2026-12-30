@@ -150,7 +150,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <div class="chips" id="chips" style="margin-top:11px"></div>
 <div class="list" id="foodList"></div>
 <label>Quantity</label>
-<div class="stepper"><button id="qtyMinus">−</button><input id="foodQty" type="number" inputmode="decimal" step="0.25" min="0.25" value="1"><button id="qtyPlus">+</button></div>
+<div class="stepper"><button id="qtyMinus">−</button><input id="foodQty" type="number" inputmode="decimal" step="0.25" min="0.25" placeholder="Quantity"><button id="qtyPlus">+</button></div>
 <label>Meal</label>
 <select id="meal"><option>Morning</option><option>Breakfast</option><option>Office</option><option>Lunch</option><option>Evening</option><option>Dinner</option><option>Snack</option></select>
 <div class="preview" id="foodPreview"></div>
@@ -252,7 +252,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <label>Restore Backup</label>
 <input id="importFile" type="file" accept="application/json">
 <p class="note" id="restoreStatus"></p>
-<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 16.</p>
+<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 17.</p>
 </div>
 </section>
 </main>
@@ -371,7 +371,8 @@ function go(name){
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
-let selectedCategory='All',selectedFoodIndex=0,selectedExercise=0;
+let selectedCategory='All',selectedFoodIndex=-1,selectedExercise=0;
+function resetFoodForm(){selectedFoodIndex=-1;selectedCategory='All';$('search').value='';$('foodQty').value='';renderChips();renderFoods()}
 function renderChips(){
  const cats=['All',...new Set(allFoods().map(f=>f[0]))];
  $('chips').innerHTML=cats.map(c=>'<button class="chip '+(c===selectedCategory?'on':'')+'" data-cat="'+c+'">'+c+'</button>').join('');
@@ -380,15 +381,14 @@ function renderChips(){
 function renderFoods(){
  const q=$('search').value.trim().toLowerCase();
  const list=allFoods().map((f,i)=>({f,i})).filter(x=>(selectedCategory==='All'||x.f[0]===selectedCategory)&&(!q||x.f[1].toLowerCase().includes(q)||x.f[0].toLowerCase().includes(q)));
- if(list.length&&!list.some(x=>x.i===selectedFoodIndex))selectedFoodIndex=list[0].i;
  $('foodList').innerHTML=list.length?list.map(x=>'<div class="item '+(x.i===selectedFoodIndex?'on':'')+'"><button class="itemmain" data-food="'+x.i+'"><b>'+x.f[1]+'</b><small>'+x.f[4]+' · protein '+x.f[3]+'g</small></button><span class="kcal">'+x.f[2]+' kcal</span><button class="fav '+(state.favorites.includes(x.f[1])?'on':'')+'" data-fav="'+x.f[1]+'" aria-label="Favorite">★</button></div>').join(''):'<p class="note">Food not found. You can create your own food below.</p>';
- document.querySelectorAll('[data-food]').forEach(b=>b.onclick=()=>{selectedFoodIndex=Number(b.dataset.food);renderFoods()});
+ document.querySelectorAll('[data-food]').forEach(b=>b.onclick=()=>{selectedFoodIndex=Number(b.dataset.food);if(!$('foodQty').value)$('foodQty').value=1;renderFoods()});
  document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{const n=b.dataset.fav;state.favorites=state.favorites.includes(n)?state.favorites.filter(x=>x!==n):[...state.favorites,n];save();renderFoods();toast(state.favorites.includes(n)?'Added to favorites':'Removed from favorites')});
  foodPreview();
 }
 function selectedFood(){return allFoods()[selectedFoodIndex]}
 function foodPreview(){
- const f=selectedFood();if(!f){$('foodPreview').textContent='Select a food first';return}
+ const f=selectedFood();if(!f){$('foodPreview').textContent='Choose a food and quantity first';return}
  const q=Math.max(0,Number($('foodQty').value)||0);const n=nutrientEstimate(f,q);
  $('foodPreview').innerHTML=f[1]+' × '+q+'<br>'+Math.round(f[2]*q)+' kcal · protein '+n.protein+'g · fiber '+n.fiber+'g<br>calcium '+n.calcium+'mg · iron '+n.iron+'mg · Vitamin C '+n.vitC+'mg';
 }
@@ -548,7 +548,7 @@ $('qtyPlus').onclick=()=>{$('foodQty').value=(Number($('foodQty').value)||0)+.25
 $('minMinus').onclick=()=>{$('exerciseMin').value=Math.max(1,(Number($('exerciseMin').value)||1)-5);exercisePreview()};
 $('minPlus').onclick=()=>{$('exerciseMin').value=(Number($('exerciseMin').value)||0)+5;exercisePreview()};
 $('exerciseMin').oninput=exercisePreview;$('intensity').onchange=exercisePreview;
-$('addFood').onclick=()=>{const f=selectedFood();const q=Math.max(0,Number($('foodQty').value)||0);if(!f||!q)return;addEntry(foodEntry(f,q,$('meal').value),'Food added');go('home')};
+$('addFood').onclick=()=>{const f=selectedFood();const q=Math.max(0,Number($('foodQty').value)||0);if(!f||!q)return toast('Choose food and quantity first');addEntry(foodEntry(f,q,$('meal').value),'Food added for '+selectedDate);resetFoodForm();go('home')};
 $('addCustom').onclick=()=>{
  const name=$('customName').value.trim();const kcal=Number($('customKcal').value);
  if(!name||!kcal)return alert('Enter a name and calories');
@@ -579,9 +579,8 @@ $('favoritesOnly').onclick=()=>{
  if(!state.favorites.length)return toast('Tap the star on any food first');
  go('food');$('search').value='';selectedCategory='All';renderChips();
  const list=allFoods().map((f,i)=>({f,i})).filter(x=>state.favorites.includes(x.f[1]));
- if(list.length)selectedFoodIndex=list[0].i;
  $('foodList').innerHTML=list.map(x=>'<div class="item '+(x.i===selectedFoodIndex?'on':'')+'"><button class="itemmain" data-food="'+x.i+'"><b>'+x.f[1]+'</b><small>'+x.f[4]+' · protein '+x.f[3]+'g</small></button><span class="kcal">'+x.f[2]+' kcal</span><button class="fav on" data-fav="'+x.f[1]+'">★</button></div>').join('');
- document.querySelectorAll('[data-food]').forEach(b=>b.onclick=()=>{selectedFoodIndex=Number(b.dataset.food);renderFoods()});
+ document.querySelectorAll('[data-food]').forEach(b=>b.onclick=()=>{selectedFoodIndex=Number(b.dataset.food);if(!$('foodQty').value)$('foodQty').value=1;renderFoods()});
  document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{state.favorites=state.favorites.filter(x=>x!==b.dataset.fav);save();renderFoods()});
  foodPreview();
 };
