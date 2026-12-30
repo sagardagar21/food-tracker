@@ -144,6 +144,8 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <section class="screen" id="screen-food">
 <div class="card">
 <h2>Add Food</h2>
+<label>Entry date</label><input id="entryDate" type="date">
+<label>Search</label>
 <input id="search" type="search" placeholder="Search food — vegetables, lentils, roti...">
 <div class="chips" id="chips" style="margin-top:11px"></div>
 <div class="list" id="foodList"></div>
@@ -225,7 +227,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <label>Restore Backup</label>
 <input id="importFile" type="file" accept="application/json">
 <p class="note" id="restoreStatus"></p>
-<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 12.</p>
+<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 13.</p>
 </div>
 </section>
 </main>
@@ -299,7 +301,7 @@ const NUTRIENT_INFO=[
 ['vitD','Vitamin D','IU',600],['b12','Vitamin B12','mcg',2.4],['potassium','Potassium','mg',3500],['folate','Folate','mcg',300]
 ];
 const KEY='khanaExerciseTrackerV1';
-const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const realTodayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};let selectedDate=realTodayKey();const todayKey=()=>selectedDate;
 let state=JSON.parse(localStorage.getItem(KEY)||'null')||{target:1900,weight:82,days:{},customFoods:[],water:{},weightLog:{},favorites:[],dailyMeta:{},reminders:{},proteinGoal:95,lastBackup:''};state.proteinGoal=state.proteinGoal||95;state.lastBackup=state.lastBackup||'';state.water=state.water||{};state.weightLog=state.weightLog||{};state.favorites=state.favorites||[];state.dailyMeta=state.dailyMeta||{};state.reminders=state.reminders||{};function normalizeState(){state.target=state.target||1900;state.weight=state.weight||82;state.days=state.days||{};state.customFoods=state.customFoods||[];state.water=state.water||{};state.weightLog=state.weightLog||{};state.favorites=state.favorites||[];state.dailyMeta=state.dailyMeta||{};state.reminders=state.reminders||{};state.proteinGoal=state.proteinGoal||95;state.lastBackup=state.lastBackup||''}normalizeState();
 if(!state.days[todayKey()])state.days[todayKey()]=[];
 const $=id=>document.getElementById(id);
