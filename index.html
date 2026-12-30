@@ -157,6 +157,13 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <button class="primary" id="addFood">Add Food</button>
 </div>
 <div class="card">
+<h2>My Routine Foods</h2>
+<p class="note">One tap for your regular food. Date above applies.</p>
+<button class="secondary" id="addMorning">Add Morning Mix — Almond, Chickpea & Peanut</button>
+<button class="secondary" id="addLunch">Add Lunch</button>
+<button class="secondary" id="addDinner">Add Dinner</button>
+</div>
+<div class="card">
 <h2>Barcode Scan</h2>
 <p class="note">Only the barcode number is sent to Open Food Facts to find the product. Your food diary and personal data stay on your phone. No ads.</p>
 <button class="primary" id="scanBtn">Scan with Camera</button>
@@ -189,18 +196,26 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 </div>
 </section>
 
-<section class="screen" id="screen-routine">
+<section class="screen" id="screen-transactions">
 <div class="card">
-<h2>My Routine</h2>
-<div class="timeline" id="routineList"></div>
-<button class="secondary" id="addMorning">Add Morning Mix</button>
-<button class="secondary" id="addLunch">Add Lunch</button>
-<button class="secondary" id="addDinner">Add Dinner</button>
-<p class="note">Evening walk and resistance bands are suggestions. Add them only when you do them.</p>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<button class="mini edit" id="transPrev">‹</button><h2 id="transMonth" style="margin:0">Transactions</h2><button class="mini edit" id="transNext">›</button>
+</div>
+<div class="chips" style="margin-top:14px">
+<button class="chip on" id="transDaily">Daily</button>
+<button class="chip" id="transMonthly">Monthly</button>
+</div>
+<label>Choose date</label><input id="transDate" type="date">
+<div class="report" style="margin-top:12px">
+<div><b id="transIntake">0</b><span>Consumed kcal</span></div>
+<div><b id="transBurn">0</b><span>Burned kcal</span></div>
+<div><b id="transNet">0</b><span>Net kcal</span></div>
+<div><b id="transProtein">0g</b><span>Protein</span></div>
+</div>
 </div>
 <div class="card">
-<h2>How to Use</h2>
-<p class="note"><b>1.</b> After eating, choose the food and add it.<br><b>2.</b> After exercising, enter the minutes and add it.<br><b>3.</b> Use Edit or Delete if an entry is wrong.<br><b>4.</b> Your data stays on your phone, even if you close the tab.</p>
+<h2 id="transTitle">Entries</h2>
+<div id="transList"></div>
 </div>
 </section>
 
@@ -216,6 +231,15 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <div id="history"></div>
 </div>
 <div class="card">
+<h2>My Routine</h2>
+<div class="timeline" id="routineList"></div>
+<p class="note">Evening walk and resistance bands are suggestions. Add them only when you do them.</p>
+</div>
+<div class="card">
+<h2>How to Use</h2>
+<p class="note"><b>1.</b> After eating, choose the food and add it.<br><b>2.</b> After exercising, enter the minutes and add it.<br><b>3.</b> Tap an entry or Edit to change it, Delete to remove it.<br><b>4.</b> Your data stays on your phone, even if you close the tab.</p>
+</div>
+<div class="card">
 <h2>Reminders</h2>
 <div class="two"><div><label>Food reminder</label><input id="foodReminder" type="time" value="13:00"></div><div><label>Water reminder</label><input id="waterReminder" type="time" value="16:00"></div></div>
 <button class="secondary" id="enableReminders">Enable Reminders</button>
@@ -228,7 +252,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <label>Restore Backup</label>
 <input id="importFile" type="file" accept="application/json">
 <p class="note" id="restoreStatus"></p>
-<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 14.</p>
+<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 15.</p>
 </div>
 </section>
 </main>
@@ -237,8 +261,8 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <button class="on" data-go="home"><span>⌂</span>Today</button>
 <button data-go="food"><span>＋</span>Food</button>
 <button data-go="exercise"><span>↗</span>Exercise</button>
-<button data-go="routine"><span>◷</span>Routine</button>
-<button data-go="record"><span>☰</span>History</button>
+<button data-go="transactions"><span>☰</span>Trans.</button>
+<button data-go="record"><span>↗</span>History</button>
 </nav>
 
 <div class="modal" id="editModal">
@@ -374,24 +398,25 @@ function exerciseBurned(){
  const e=EXERCISES[selectedExercise];const min=Math.max(0,Number($('exerciseMin').value)||0);
  return{e,min,burn:Math.round(e[1]*min*(state.weight/82)*Number($('intensity').value))};
 }
-function exercisePreview(){const x=exerciseBurned();$('exercisePreview').textContent=x.e[0]+' '+x.min+' minutes = about '+x.burn+' kcal burneded'}
-function entryHTML(e){
- return '<div class="entry"><div><b>'+e.name+'</b><small>'+(e.meal||'Exercise')+' · '+(e.burn?e.burn+' kcal burneded':(e.kcal||0)+' kcal · protein '+(e.protein||0)+'g')+'</small></div><div class="entrybtns"><button class="mini edit" data-edit="'+e.id+'">Edit</button><button class="mini del" data-del="'+e.id+'">Delete</button></div></div>';
+function exercisePreview(){const x=exerciseBurned();$('exercisePreview').textContent=x.e[0]+' '+x.min+' minutes = about '+x.burn+' kcal burned'}
+function entryHTML(e,date){
+ const d=date||selectedDate;
+ return '<div class="entry"><button class="itemmain" data-edit="'+e.id+'" data-date="'+d+'"><b>'+e.name+'</b><small>'+(e.meal||'Exercise')+' · '+(e.burn?e.burn+' kcal burned':(e.kcal||0)+' kcal · protein '+(e.protein||0)+'g')+'</small></button><div class="entrybtns"><button class="mini edit" data-edit="'+e.id+'" data-date="'+d+'">Edit</button><button class="mini del" data-del="'+e.id+'" data-date="'+d+'">Delete</button></div></div>';
 }
 function bindEntryButtons(){
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
-   const e=entries().find(x=>String(x.id)===b.dataset.del);
-   if(confirm((e?e.name:'Entry')+' delete this entry?')){state.days[todayKey()]=entries().filter(x=>String(x.id)!==b.dataset.del);save();render();toast('Entry deleted')}
+   const d=b.dataset.date||selectedDate;const list=state.days[d]||[];const e=list.find(x=>String(x.id)===b.dataset.del);
+   if(confirm((e?e.name:'Entry')+' delete this entry?')){state.days[d]=list.filter(x=>String(x.id)!==b.dataset.del);save();render();toast('Entry deleted')}
  });
- document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEdit(b.dataset.edit,b.dataset.date));
 }
-let editingId=null;
-function openEdit(id){
- const e=entries().find(x=>String(x.id)===String(id));if(!e)return;
+let editingId=null,editingDate=null;
+function openEdit(id,date){
+ editingDate=date||selectedDate;const e=(state.days[editingDate]||[]).find(x=>String(x.id)===String(id));if(!e)return;
  editingId=e.id;
  $('editHint').textContent=e.burn?'This is an exercise entry. Changing burned calories will update the net total for today.':'This is a food entry. Changing calories will also adjust the vitamins.';
  $('editName').value=e.name;
- $('editKcalLabel').textContent=e.burn?'Burneded Calories':'Calories';
+ $('editKcalLabel').textContent=e.burn?'Burned Calories':'Calories';
  $('editKcal').value=e.burn||e.kcal||0;
  $('editProtein').value=e.protein||0;
  $('editProtein').disabled=!!e.burn;
@@ -402,7 +427,7 @@ function closeEdit(){$('editModal').classList.remove('open');editingId=null}
 $('cancelEdit').onclick=closeEdit;
 $('editModal').addEventListener('click',e=>{if(e.target.id==='editModal')closeEdit()});
 $('saveEdit').onclick=()=>{
- const e=entries().find(x=>String(x.id)===String(editingId));if(!e)return;
+ const e=(state.days[editingDate]||[]).find(x=>String(x.id)===String(editingId));if(!e)return;
  const oldKcal=e.kcal||0;const newVal=Math.max(0,Number($('editKcal').value)||0);
  e.name=$('editName').value.trim()||e.name;
  e.meal=$('editMeal').value;
@@ -417,9 +442,31 @@ $('saveEdit').onclick=()=>{
  save();closeEdit();render();toast('Entry updated');
 };
 $('deleteEdit').onclick=()=>{
- const e=entries().find(x=>String(x.id)===String(editingId));
- if(e&&confirm(e.name+' delete this entry?')){state.days[todayKey()]=entries().filter(x=>String(x.id)!==String(editingId));save();closeEdit();render();toast('Entry deleted')}
+ const e=(state.days[editingDate]||[]).find(x=>String(x.id)===String(editingId));
+ if(e&&confirm(e.name+' delete this entry?')){state.days[editingDate]=(state.days[editingDate]||[]).filter(x=>String(x.id)!==String(editingId));save();closeEdit();render();toast('Entry deleted')}
 };
+let transMode='daily',transMonthKey=realTodayKey().slice(0,7);
+function renderTransactions(){
+ const monthDays=Object.keys(state.days).filter(d=>d.startsWith(transMonthKey)).sort().reverse();
+ const shownDays=transMode==='daily'?monthDays.filter(d=>d===selectedDate):monthDays;
+ const all=shownDays.flatMap(d=>state.days[d]||[]);const t=totals(all);
+ const md=new Date(transMonthKey+'-01T12:00:00');
+ $('transMonth').textContent=md.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+ $('transDaily').classList.toggle('on',transMode==='daily');$('transMonthly').classList.toggle('on',transMode==='monthly');
+ $('transDate').value=selectedDate;$('transDate').max=realTodayKey();
+ $('transIntake').textContent=t.intake;$('transBurn').textContent=t.burn;$('transNet').textContent=t.intake-t.burn;$('transProtein').textContent=Math.round(t.protein)+'g';
+ $('transTitle').textContent=transMode==='daily'?('Entries — '+selectedDate):('All Entries — '+$('transMonth').textContent);
+ $('transList').innerHTML=shownDays.length?shownDays.map(d=>{
+   const x=totals(state.days[d]||[]);const dd=new Date(d+'T12:00:00');
+   return '<div style="margin:14px 0 4px;display:flex;justify-content:space-between"><b>'+dd.getDate()+' '+dd.toLocaleDateString('en-IN',{weekday:'short'})+'</b><span class="note">Consumed '+x.intake+' · Burned '+x.burn+' · Net '+(x.intake-x.burn)+'</span></div>'+((state.days[d]||[]).length?(state.days[d]||[]).slice().reverse().map(e=>entryHTML(e,d)).join(''):'<p class="note">No entries.</p>');
+ }).join(''):'<p class="note">No entries for this '+(transMode==='daily'?'date':'month')+'.</p>';
+ bindEntryButtons();
+}
+$('transDaily').onclick=()=>{transMode='daily';renderTransactions()};
+$('transMonthly').onclick=()=>{transMode='monthly';renderTransactions()};
+$('transDate').onchange=e=>{selectedDate=e.target.value||realTodayKey();transMonthKey=selectedDate.slice(0,7);if(!state.days[selectedDate])state.days[selectedDate]=[];save();render()};
+function shiftTransMonth(n){const d=new Date(transMonthKey+'-01T12:00:00');d.setMonth(d.getMonth()+n);transMonthKey=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderTransactions()}
+$('transPrev').onclick=()=>shiftTransMonth(-1);$('transNext').onclick=()=>shiftTransMonth(1);
 function render(){
  const t=totals(entries());const net=t.intake-t.burn;
  $('dateLine').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
@@ -459,7 +506,7 @@ function render(){
  $('backupReminder').style.display=backupDue?'block':'none';
  $('backupText').textContent=state.lastBackup?('Last backup was on '+state.lastBackup.slice(0,10)+'. Create a new backup to protect your record.'):'You have not created a backup yet. Create one to protect your record.';
  $('target').value=state.target;$('weight').value=state.weight;$('proteinGoal').value=state.proteinGoal;
- renderExercises();
+ renderExercises();renderTransactions();
 }
 $('search').oninput=renderFoods;$('foodQty').oninput=foodPreview;
 $('qtyMinus').onclick=()=>{$('foodQty').value=Math.max(.25,(Number($('foodQty').value)||1)-.25);foodPreview()};
@@ -566,7 +613,7 @@ setInterval(()=>{
  if(state.reminders.water===hh)new Notification('Food Tracker',{body:'Drink some water and log it.'});
 },60000);
 $('exportBtn').onclick=()=>{state.lastBackup=new Date().toISOString();save();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='khana-tracker-backup.json';a.click();URL.revokeObjectURL(a.href)};
-$('importFile').onchange=e=>{const file=e.target.files[0];if(!file)return;file.text().then(text=>{const data=JSON.parse(text);if(!data.days)throw new Error('bad');state=data;normalizeState();if(!state.days[todayKey()])state.days[todayKey()]=[];save();renderChips();renderFoods();render();$('restoreStatus').textContent='Backup restored successfully. Your entries are back.';
+$('importFile').onchange=e=>{const file=e.target.files[0];if(!file)return;file.text().then(text=>{const data=JSON.parse(text);if(!data.days)throw new Error('bad');state=data;normalizeState();if(!state.days[todayKey()])state.days[todayKey()]=[];save();renderChips();renderFoods();render();$('restoreStatus').textContent='Backup restored successfully. Your entries are back.';$('importFile').value='';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}toast('Backup restored')}).catch(()=>alert('This backup file is not valid'))};
 $('routineList').innerHTML=ROUTINE.map(r=>'<div class="time"><div class="clock">'+r[0]+'</div><div class="dot"></div><div class="what"><b>'+r[1]+'</b><span>'+r[2]+'</span></div></div>').join('');
 renderChips();renderFoods();render();
