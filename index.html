@@ -220,7 +220,8 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <button class="secondary" id="exportBtn">Create Backup</button>
 <label>Restore Backup</label>
 <input id="importFile" type="file" accept="application/json">
-<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 7.</p>
+<p class="note" id="restoreStatus"></p>
+<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 8.</p>
 </div>
 </section>
 </main>
@@ -295,7 +296,7 @@ const NUTRIENT_INFO=[
 ];
 const KEY='khanaExerciseTrackerV1';
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let state=JSON.parse(localStorage.getItem(KEY)||'null')||{target:1900,weight:82,days:{},customFoods:[],water:{},weightLog:{},favorites:[],dailyMeta:{},reminders:{},proteinGoal:95,lastBackup:''};state.proteinGoal=state.proteinGoal||95;state.lastBackup=state.lastBackup||'';state.water=state.water||{};state.weightLog=state.weightLog||{};state.favorites=state.favorites||[];state.dailyMeta=state.dailyMeta||{};state.reminders=state.reminders||{};
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||{target:1900,weight:82,days:{},customFoods:[],water:{},weightLog:{},favorites:[],dailyMeta:{},reminders:{},proteinGoal:95,lastBackup:''};state.proteinGoal=state.proteinGoal||95;state.lastBackup=state.lastBackup||'';state.water=state.water||{};state.weightLog=state.weightLog||{};state.favorites=state.favorites||[];state.dailyMeta=state.dailyMeta||{};state.reminders=state.reminders||{};function normalizeState(){state.target=state.target||1900;state.weight=state.weight||82;state.days=state.days||{};state.customFoods=state.customFoods||[];state.water=state.water||{};state.weightLog=state.weightLog||{};state.favorites=state.favorites||[];state.dailyMeta=state.dailyMeta||{};state.reminders=state.reminders||{};state.proteinGoal=state.proteinGoal||95;state.lastBackup=state.lastBackup||''}normalizeState();
 if(!state.days[todayKey()])state.days[todayKey()]=[];
 const $=id=>document.getElementById(id);
 const allFoods=()=>FOODS.concat(state.customFoods||[]);
@@ -558,7 +559,7 @@ setInterval(()=>{
  if(state.reminders.water===hh)new Notification('Food Tracker',{body:'Drink some water and log it.'});
 },60000);
 $('exportBtn').onclick=()=>{state.lastBackup=new Date().toISOString();save();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='khana-tracker-backup.json';a.click();URL.revokeObjectURL(a.href)};
-$('importFile').onchange=e=>{const file=e.target.files[0];if(!file)return;file.text().then(text=>{const data=JSON.parse(text);if(!data.days)throw new Error('bad');state=data;if(!state.days[todayKey()])state.days[todayKey()]=[];save();renderChips();renderFoods();render();
+$('importFile').onchange=e=>{const file=e.target.files[0];if(!file)return;file.text().then(text=>{const data=JSON.parse(text);if(!data.days)throw new Error('bad');state=data;normalizeState();if(!state.days[todayKey()])state.days[todayKey()]=[];save();renderChips();renderFoods();render();$('restoreStatus').textContent='Backup restored successfully. Your entries are back.';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}toast('Backup restored')}).catch(()=>alert('This backup file is not valid'))};
 $('routineList').innerHTML=ROUTINE.map(r=>'<div class="time"><div class="clock">'+r[0]+'</div><div class="dot"></div><div class="what"><b>'+r[1]+'</b><span>'+r[2]+'</span></div></div>').join('');
 renderChips();renderFoods();render();
