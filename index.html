@@ -252,7 +252,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <label>Restore Backup</label>
 <input id="importFile" type="file" accept="application/json">
 <p class="note" id="restoreStatus"></p>
-<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 15.</p>
+<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 16.</p>
 </div>
 </section>
 </main>
@@ -270,11 +270,14 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <div class="grab"></div>
 <h2>Edit Entry</h2>
 <p class="note" id="editHint"></p>
-<label>Name</label><input id="editName">
-<div class="two">
-<div><label id="editKcalLabel">Calories</label><input id="editKcal" type="number" inputmode="decimal"></div>
-<div><label>Protein (g)</label><input id="editProtein" type="number" inputmode="decimal"></div>
-</div>
+<label id="editSearchLabel">Search food</label><input id="editSearch" type="search" placeholder="Search...">
+<label id="editItemLabel">Choose food</label>
+<select id="editItem" size="8" style="height:auto"></select>
+<label id="editQtyLabel">Quantity</label>
+<div class="stepper"><button id="editQtyMinus">−</button><input id="editQty" type="number" inputmode="decimal" step="0.25" min="0.25" value="1"><button id="editQtyPlus">+</button></div>
+<div id="editIntensityWrap" style="display:none"><label>Intensity</label>
+<select id="editIntensity"><option value="0.8">Light</option><option value="1" selected>Normal</option><option value="1.2">High</option></select></div>
+<div class="preview" id="editPreview"></div>
 <label>Meal</label>
 <select id="editMeal"><option>Morning</option><option>Breakfast</option><option>Office</option><option>Lunch</option><option>Evening</option><option>Dinner</option><option>Snack</option><option>Exercise</option></select>
 <button class="primary" id="saveEdit">Save Changes</button>
@@ -410,34 +413,65 @@ function bindEntryButtons(){
  });
  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEdit(b.dataset.edit,b.dataset.date));
 }
-let editingId=null,editingDate=null;
+let editingId=null,editingDate=null,editingExercise=false;
+function editItems(){return editingExercise?EXERCISES.map(e=>e[0]):allFoods().map(f=>f[1])}
+function renderEditItems(keep){
+ const q=$('editSearch').value.trim().toLowerCase();
+ const items=editItems().filter(n=>!q||n.toLowerCase().includes(q));
+ $('editItem').innerHTML=items.map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'">'+n+'</option>').join('');
+ if(keep&&items.includes(keep))$('editItem').value=keep;
+ editPreview();
+}
+function editPreview(){
+ const name=$('editItem').value;const qty=Math.max(0,Number($('editQty').value)||0);
+ if(editingExercise){
+   const ex=EXERCISES.find(e=>e[0]===name);
+   $('editPreview').textContent=ex?(name+' '+qty+' minutes = about '+Math.round(ex[1]*qty*(state.weight/82)*Number($('editIntensity').value))+' kcal burned'):'Choose exercise';
+ }else{
+   const f=findFood(name);
+   if(f){const n=nutrientEstimate(f,qty);$('editPreview').innerHTML=name+' × '+qty+' ('+f[4]+')<br>'+Math.round(f[2]*qty)+' kcal · protein '+n.protein+'g — calories and protein are calculated automatically';}
+   else $('editPreview').textContent='Choose food';
+ }
+}
 function openEdit(id,date){
  editingDate=date||selectedDate;const e=(state.days[editingDate]||[]).find(x=>String(x.id)===String(id));if(!e)return;
- editingId=e.id;
- $('editHint').textContent=e.burn?'This is an exercise entry. Changing burned calories will update the net total for today.':'This is a food entry. Changing calories will also adjust the vitamins.';
- $('editName').value=e.name;
- $('editKcalLabel').textContent=e.burn?'Burned Calories':'Calories';
- $('editKcal').value=e.burn||e.kcal||0;
- $('editProtein').value=e.protein||0;
- $('editProtein').disabled=!!e.burn;
- $('editMeal').value=e.meal||'Exercise';
+ editingId=e.id;editingExercise=!!e.burn;
+ $('editHint').textContent=editingExercise?'Choose exercise and minutes. Burned calories are calculated automatically.':'Choose food and quantity only. Calories, protein and vitamins are calculated automatically.';
+ $('editSearchLabel').textContent=editingExercise?'Search exercise':'Search food';
+ $('editItemLabel').textContent=editingExercise?'Choose exercise':'Choose food';
+ $('editQtyLabel').textContent=editingExercise?'Duration (minutes)':'Quantity';
+ $('editIntensityWrap').style.display=editingExercise?'block':'none';
+ $('editMeal').disabled=editingExercise;
+ $('editSearch').value='';
+ let currentName='',qty=1;
+ if(editingExercise){
+   currentName=EXERCISES.map(x=>x[0]).find(n=>e.name.startsWith(n))||EXERCISES[0][0];
+   const m=e.name.match(/(\d+(?:\.\d+)?)\s*minutes/);qty=m?Number(m[1]):20;
+ }else{
+   currentName=allFoods().map(f=>f[1]).find(n=>e.name.startsWith(n))||allFoods()[0][1];
+   const m=e.name.match(/×\s*(\d+(?:\.\d+)?)/);qty=m?Number(m[1]):1;
+ }
+ $('editQty').value=qty;$('editQty').step=editingExercise?'5':'0.25';
+ $('editMeal').value=editingExercise?'Exercise':(e.meal||'Morning');
+ renderEditItems(currentName);
  $('editModal').classList.add('open');
 }
+$('editSearch').oninput=()=>renderEditItems($('editItem').value);
+$('editItem').onchange=editPreview;$('editQty').oninput=editPreview;$('editIntensity').onchange=editPreview;
+$('editQtyMinus').onclick=()=>{const step=editingExercise?5:.25;$('editQty').value=Math.max(step,(Number($('editQty').value)||step)-step);editPreview()};
+$('editQtyPlus').onclick=()=>{const step=editingExercise?5:.25;$('editQty').value=(Number($('editQty').value)||0)+step;editPreview()};
 function closeEdit(){$('editModal').classList.remove('open');editingId=null}
 $('cancelEdit').onclick=closeEdit;
 $('editModal').addEventListener('click',e=>{if(e.target.id==='editModal')closeEdit()});
 $('saveEdit').onclick=()=>{
- const e=(state.days[editingDate]||[]).find(x=>String(x.id)===String(editingId));if(!e)return;
- const oldKcal=e.kcal||0;const newVal=Math.max(0,Number($('editKcal').value)||0);
- e.name=$('editName').value.trim()||e.name;
- e.meal=$('editMeal').value;
- if(e.burn){e.burn=Math.round(newVal)}
- else{
-   e.kcal=Math.round(newVal);
-   const ratio=oldKcal?newVal/oldKcal:1;
-   if(e.nutrients)Object.keys(e.nutrients).forEach(k=>e.nutrients[k]=Math.round(e.nutrients[k]*ratio*10)/10);
-   e.protein=Math.max(0,Number($('editProtein').value)||0);
-   if(e.nutrients)e.nutrients.protein=e.protein;
+ const list=state.days[editingDate]||[];const idx=list.findIndex(x=>String(x.id)===String(editingId));if(idx<0)return;
+ const qty=Math.max(0,Number($('editQty').value)||0);if(!qty)return alert('Enter quantity');
+ if(editingExercise){
+   const ex=EXERCISES.find(e=>e[0]===$('editItem').value);if(!ex)return;
+   list[idx]={id:list[idx].id,type:'exercise',name:ex[0]+' '+qty+' minutes',burn:Math.round(ex[1]*qty*(state.weight/82)*Number($('editIntensity').value)),meal:'Exercise'};
+ }else{
+   const f=findFood($('editItem').value);if(!f)return;
+   list[idx]={id:list[idx].id,...foodEntry(f,qty,$('editMeal').value)};
  }
  save();closeEdit();render();toast('Entry updated');
 };
@@ -448,7 +482,7 @@ $('deleteEdit').onclick=()=>{
 let transMode='daily',transMonthKey=realTodayKey().slice(0,7);
 function renderTransactions(){
  const monthDays=Object.keys(state.days).filter(d=>d.startsWith(transMonthKey)).sort().reverse();
- const shownDays=transMode==='daily'?monthDays.filter(d=>d===selectedDate):monthDays;
+ const shownDays=transMode==='monthly'?monthDays:monthDays.filter(d=>d===selectedDate);
  const all=shownDays.flatMap(d=>state.days[d]||[]);const t=totals(all);
  const md=new Date(transMonthKey+'-01T12:00:00');
  $('transMonth').textContent=md.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
