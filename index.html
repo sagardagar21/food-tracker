@@ -7,13 +7,13 @@
 <meta name="apple-mobile-web-app-title" content="Food Tracker">
 <title>Food Tracker</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4d7c0f">
+<meta name="theme-color" content="#111827">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{--bg:#f4f6ef;--card:#fff;--ink:#1d2a18;--muted:#71806a;--green:#4d7c0f;--green2:#84cc16;--soft:#eef6df;--line:#e4ead8;--gold:#d97706;--red:#dc2626;--shadow:0 12px 32px rgba(45,70,25,.10)}
+:root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--muted:#6b7280;--green:#111827;--green2:#9ca3af;--soft:#e5e7eb;--line:#d1d5db;--gold:#6b7280;--red:#dc2626;--shadow:0 12px 32px rgba(17,24,39,.10)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;overflow-x:hidden}body{margin:0 auto;max-width:560px;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
-header{background:linear-gradient(150deg,#365314,#65a30d 65%,#a3b18a);color:white;padding:calc(20px + env(safe-area-inset-top)) 20px 24px;border-radius:0 0 30px 30px}
+header{background:linear-gradient(150deg,#09090b,#27272a 65%,#52525b);color:white;padding:calc(20px + env(safe-area-inset-top)) 20px 24px;border-radius:0 0 30px 30px}
 header .date{font-size:13px;opacity:.85;font-weight:650}
 header h1{margin:3px 0 4px;font-size:29px;letter-spacing:-.6px}
 header p{margin:0;font-size:13px;opacity:.88}
@@ -30,7 +30,7 @@ main{padding:16px 14px 0}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bigbtn{border:0;border-radius:19px;padding:16px 13px;text-align:left;font-size:16px;font-weight:850;cursor:pointer}
 .bigbtn small{display:block;font-size:12px;font-weight:650;opacity:.78;margin-top:3px}
-.green{background:linear-gradient(135deg,#65a30d,#4d7c0f);color:white;box-shadow:0 10px 22px rgba(77,124,15,.28)}
+.green{background:linear-gradient(135deg,#27272a,#09090b);color:white;box-shadow:0 10px 22px rgba(0,0,0,.28)}
 .cream{background:#fff7e6;color:#7c4a03;border:1px solid #f3dfae}
 .nutrients{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .nutrient{background:#fbfcf7;border:1px solid var(--line);border-radius:16px;padding:11px}
@@ -40,7 +40,7 @@ label{display:block;font-size:13px;font-weight:800;margin:13px 0 6px}
 input,select{width:100%;font-size:16px;padding:13px 14px;border:1px solid var(--line);border-radius:15px;background:#fbfcf7;color:var(--ink);outline:none}
 input:focus,select:focus{border-color:var(--green2);box-shadow:0 0 0 3px #ecfccb}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.two>*{min-width:0}
-.primary{width:100%;border:0;border-radius:16px;padding:15px;background:linear-gradient(135deg,#65a30d,#4d7c0f);color:white;font-size:16px;font-weight:850;margin-top:13px;box-shadow:0 9px 20px rgba(77,124,15,.25);cursor:pointer}
+.primary{width:100%;border:0;border-radius:16px;padding:15px;background:linear-gradient(135deg,#27272a,#09090b);color:white;font-size:16px;font-weight:850;margin-top:13px;box-shadow:0 9px 20px rgba(0,0,0,.25);cursor:pointer}
 .secondary{width:100%;border:1px solid var(--line);border-radius:16px;padding:13px;background:var(--soft);color:var(--green);font-size:15px;font-weight:800;margin-top:9px;cursor:pointer}
 .preview{background:var(--soft);border-radius:15px;padding:12px;margin-top:12px;font-weight:750;text-align:center;line-height:1.5}
 .chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 9px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
@@ -71,7 +71,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 .sheet h2{margin:0 0 4px;font-size:21px}.grab{width:44px;height:5px;border-radius:99px;background:#d9e2cb;margin:0 auto 14px}
 .toast{position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(15px);background:#24301f;color:white;padding:11px 16px;border-radius:999px;font-size:14px;font-weight:750;opacity:0;pointer-events:none;transition:.22s;z-index:40;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%)}
-@media(prefers-color-scheme:dark){:root{--bg:#141813;--card:#20261d;--ink:#eef3e8;--muted:#a7b39f;--line:#394433;--soft:#2a3522}input,select,.item,.chip,.stepper button{background:#171c15;color:var(--ink)}.nutrient,.report div{background:#242b20;color:var(--ink)}nav{background:rgba(32,38,29,.97)}.sheet{background:#20261d}.cream{background:#3a2d16;color:#fde68a}}
+@media(prefers-color-scheme:dark){:root{--bg:#101114;--card:#1b1d21;--ink:#f3f4f6;--muted:#b6bbc4;--line:#34373d;--soft:#26282d;--green:#e5e7eb;--green2:#9ca3af}input,select,.item,.chip,.stepper button{background:#171c15;color:var(--ink)}.nutrient,.report div{background:#242b20;color:var(--ink)}nav{background:rgba(32,38,29,.97)}.sheet{background:#20261d}.cream{background:#3a2d16;color:#fde68a}}
 </style></head>
 <body>
 <header>
@@ -85,7 +85,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <h2>Today's Summary</h2>
 <div class="summary">
 <div class="ringwrap">
-<svg width="128" height="128" viewBox="0 0 128 128"><defs><linearGradient id="grad"><stop offset="0%" stop-color="#84cc16"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><circle class="ringbg" cx="64" cy="64" r="54"></circle><circle class="ringfill" id="ring" cx="64" cy="64" r="54" stroke-dasharray="339.3" stroke-dashoffset="339.3"></circle></svg>
+<svg width="128" height="128" viewBox="0 0 128 128"><defs><linearGradient id="grad"><stop offset="0%" stop-color="#d1d5db"/><stop offset="100%" stop-color="#6b7280"/></linearGradient></defs><circle class="ringbg" cx="64" cy="64" r="54"></circle><circle class="ringfill" id="ring" cx="64" cy="64" r="54" stroke-dasharray="339.3" stroke-dashoffset="339.3"></circle></svg>
 <div class="ringtext"><b id="net">0</b><span>net kcal</span></div>
 </div>
 <div>
@@ -221,7 +221,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <label>Restore Backup</label>
 <input id="importFile" type="file" accept="application/json">
 <p class="note" id="restoreStatus"></p>
-<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 9.</p>
+<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 10.</p>
 </div>
 </section>
 </main>

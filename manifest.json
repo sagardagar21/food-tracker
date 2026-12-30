@@ -3,8 +3,8 @@
   "short_name": "Food Tracker",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#f4f6ef",
-  "theme_color": "#4d7c0f",
+  "background_color": "#101114",
+  "theme_color": "#111827",
   "icons": [
     {
       "src": "icon-192.png",
