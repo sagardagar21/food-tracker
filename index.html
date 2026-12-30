@@ -262,7 +262,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <label>Restore Backup</label>
 <input id="importFile" type="file" accept="application/json">
 <p class="note" id="restoreStatus"></p>
-<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 18.</p>
+<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 19.</p>
 </div>
 </section>
 </main>
@@ -608,7 +608,7 @@ $('favoritesOnly').onclick=()=>{
  document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{state.favorites=state.favorites.filter(x=>x!==b.dataset.fav);save();renderFoods()});
  foodPreview();
 };
-$('saveMeta').onclick=()=>{state.dailyMeta[realTodayKey()]={sleep:Number($('sleep').value)||0,steps:Number($('steps').value)||0};save();toast('Sleep and steps saved')};
+$('saveMeta').onclick=()=>{const old=state.dailyMeta[realTodayKey()]||{};state.dailyMeta[realTodayKey()]={sleep:$('sleep').value?Number($('sleep').value):(old.sleep||0),steps:$('steps').value?Number($('steps').value):(old.steps||0)};save();render();toast('Sleep and steps saved')};
 let scannedFood=null,scanStream=null;
 async function lookupBarcode(code){
  code=String(code||'').replace(/\D/g,'');

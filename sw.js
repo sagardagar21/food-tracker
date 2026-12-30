@@ -1,4 +1,4 @@
-const CACHE='khana-tracker-v18';
+const CACHE='khana-tracker-v19';
 const FILES=['./','./index.html','./manifest.json','./icon.svg','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
