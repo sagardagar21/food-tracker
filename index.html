@@ -177,14 +177,15 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <section class="screen" id="screen-exercise">
 <div class="card">
 <h2>Add Exercise</h2>
-<div class="list" id="exerciseList" style="max-height:none"></div>
+<label>Entry date</label><input id="exerciseDate" type="date">
+<div class="list" id="exerciseList" style="margin-top:11px" style="max-height:none"></div>
 <label>Duration (minutes)</label>
 <div class="stepper"><button id="minMinus">−</button><input id="exerciseMin" type="number" inputmode="numeric" min="1" value="20"><button id="minPlus">+</button></div>
 <label>Intensity</label>
 <select id="intensity"><option value="0.8">Light</option><option value="1" selected>Normal</option><option value="1.2">High</option></select>
 <div class="preview" id="exercisePreview"></div>
 <button class="primary" id="addExercise">Add Exercise</button>
-<p class="note">Burneded calories are estimated from your weight. You can update your weight in History.</p>
+<p class="note">Burned calories are estimated from your weight. You can update your weight in History.</p>
 </div>
 </section>
 
@@ -227,7 +228,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <label>Restore Backup</label>
 <input id="importFile" type="file" accept="application/json">
 <p class="note" id="restoreStatus"></p>
-<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 13.</p>
+<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 14.</p>
 </div>
 </section>
 </main>
@@ -452,7 +453,7 @@ function render(){
  const chartDays=Object.keys(state.days).sort().slice(-7);
  const maxNet=Math.max(state.target,...chartDays.map(d=>{const x=totals(state.days[d]);return x.intake-x.burn}),1);
  $('chart').innerHTML=chartDays.map(d=>{const x=totals(state.days[d]);const net=Math.max(0,x.intake-x.burn);return '<div class="barwrap"><div>'+net+'</div><div class="chartbar" style="height:'+Math.max(5,net/maxNet*82)+'px"></div><div>'+d.slice(5)+'</div></div>'}).join('');
- $('entryDate').value=selectedDate;
+ $('entryDate').value=selectedDate;$('exerciseDate').value=selectedDate;$('entryDate').max=realTodayKey();$('exerciseDate').max=realTodayKey();
  $('proteinLeft').textContent=Math.max(0,state.proteinGoal-t.protein)+'g left of '+state.proteinGoal+'g';
  const backupDue=!state.lastBackup||(Date.now()-new Date(state.lastBackup).getTime()>7*86400000);
  $('backupReminder').style.display=backupDue?'block':'none';
@@ -478,7 +479,7 @@ $('addMorning').onclick=()=>{addEntry(foodEntry(findFood('Almond, Chickpea & Mel
 $('addLunch').onclick=()=>{addEntry(foodEntry(findFood('Roti'),4,'Lunch'));addEntry(foodEntry(findFood('Mixed Vegetables'),1,'Lunch'));addEntry(foodEntry(findFood('Yogurt'),1,'Lunch'),'Lunch added');go('home')};
 $('addDinner').onclick=()=>{addEntry(foodEntry(findFood('Roti'),4,'Dinner'));addEntry(foodEntry(findFood('Mixed Vegetables'),1,'Dinner'));addEntry(foodEntry(findFood('Milk'),1,'Dinner'),'Dinner added');go('home')};
 $('clearToday').onclick=()=>{if(confirm("Clear all of today's entries?")){state.days[todayKey()]=[];save();render();toast("Today's entries cleared")}};
-$('entryDate').onchange=e=>{selectedDate=e.target.value||realTodayKey();render();toast(selectedDate===realTodayKey()?'Showing today':'Showing '+selectedDate)};
+const setEntryDate=e=>{selectedDate=e.target.value||realTodayKey();if(!state.days[selectedDate])state.days[selectedDate]=[];save();render();toast(selectedDate===realTodayKey()?'Showing today':'Showing '+selectedDate)};$('entryDate').onchange=setEntryDate;$('exerciseDate').onchange=setEntryDate;
 $('proteinGoal').onchange=e=>{state.proteinGoal=Math.max(30,Number(e.target.value)||95);save();render()};
 $('backupNow').onclick=()=>$('exportBtn').click();
 $('target').onchange=e=>{state.target=Math.max(1000,Number(e.target.value)||1900);save();render()};
