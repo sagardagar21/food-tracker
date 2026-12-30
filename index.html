@@ -61,7 +61,7 @@ input:focus,select:focus{border-color:var(--green2);box-shadow:0 0 0 3px #ecfccb
 .clock{font-weight:850;color:var(--green);font-size:13px;padding-top:2px}.dot{width:11px;height:11px;border-radius:50%;background:var(--green2);margin-top:4px;box-shadow:0 0 0 4px var(--soft)}
 .what{padding-bottom:16px}.what b{display:block}.what span{color:var(--muted);font-size:13px;line-height:1.45}
 .history{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
-.note{font-size:12px;color:var(--muted);line-height:1.55}.fav{border:0;background:transparent;font-size:21px;cursor:pointer;color:#d6d3d1;padding:4px}.fav.on{color:#f59e0b}.itemmain{flex:1;text-align:left;background:transparent;border:0;color:inherit;cursor:pointer;padding:0}video{width:100%;border-radius:16px;background:#111;display:none;margin-top:10px}.report{display:grid;grid-template-columns:1fr 1fr;gap:8px}.report div{background:#fbfcf7;border:1px solid var(--line);border-radius:15px;padding:11px}.report b{display:block;font-size:19px}.report span{font-size:12px;color:var(--muted)}.water{display:flex;gap:7px;flex-wrap:wrap}.glass{width:38px;height:44px;border:2px solid #bae6fd;border-radius:8px 8px 13px 13px;background:white;cursor:pointer;position:relative;overflow:hidden}.glass.on{background:linear-gradient(180deg,#e0f2fe,#38bdf8)}.chart{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:12px}.barwrap{flex:1;text-align:center;font-size:10px;color:var(--muted)}.chartbar{background:linear-gradient(180deg,var(--green2),var(--green));border-radius:9px 9px 3px 3px;min-height:5px;margin-bottom:6px}
+.note{font-size:12px;color:var(--muted);line-height:1.55}.fav{border:0;background:transparent;font-size:21px;cursor:pointer;color:#d6d3d1;padding:4px}.fav.on{color:#f59e0b}.itemmain{flex:1;text-align:left;background:transparent;border:0;color:inherit;cursor:pointer;padding:0}video{width:100%;border-radius:16px;background:#111;display:none;margin-top:10px}.report{display:grid;grid-template-columns:1fr 1fr;gap:8px}.report div{background:#fbfcf7;border:1px solid var(--line);border-radius:15px;padding:11px}.report b{display:block;font-size:19px}.report span{font-size:12px;color:var(--muted)}.water{display:flex;gap:7px;flex-wrap:wrap}.glass{width:40px;height:52px;border:2px solid #bae6fd;border-radius:8px 8px 13px 13px;background:white;cursor:pointer;position:relative;overflow:hidden}.glass.on{background:linear-gradient(180deg,#e0f2fe,#38bdf8)}.chart{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:12px}.barwrap{flex:1;text-align:center;font-size:10px;color:var(--muted)}.chartbar{background:linear-gradient(180deg,var(--green2),var(--green));border-radius:9px 9px 3px 3px;min-height:5px;margin-bottom:6px}
 nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;max-width:540px;margin:0 auto;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:24px;display:grid;grid-template-columns:repeat(5,1fr);padding:7px;box-shadow:0 14px 38px rgba(30,45,20,.18);z-index:20}
 nav button{border:0;background:transparent;color:var(--muted);border-radius:17px;padding:8px 2px;font-size:11px;font-weight:850;cursor:pointer}
 nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{background:var(--soft);color:var(--green)}
@@ -101,6 +101,12 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <button class="bigbtn green" onclick="go('food')">+ Add Food<small>Log what you ate in one tap</small></button>
 <button class="bigbtn cream" onclick="go('exercise')">+ Add Exercise<small>Walk, bands, household work</small></button>
 </div>
+<div class="card" style="margin-top:14px">
+<h2>Water</h2>
+<p class="note" style="margin:0 0 10px">Tap a glass when you drink water.</p>
+<div class="water" id="water"></div>
+<div class="rowline" style="display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:8px"><span id="waterText"></span><span>Goal 8 glasses</span></div>
+</div>
 <div class="card" id="backupReminder" style="margin-top:14px;display:none">
 <h2>Backup Reminder</h2>
 <p class="note" id="backupText"></p>
@@ -118,9 +124,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 </div>
 </div>
 <div class="card">
-<h2>Water, Weight, Sleep & Steps</h2>
-<div class="water" id="water"></div>
-<div class="rowline" style="display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:8px"><span id="waterText"></span><span>Goal 8 glasses</span></div>
+<h2>Weight, Sleep & Steps</h2>
 <div class="two"><div><label>Sleep (hours)</label><input id="sleep" type="number" inputmode="decimal" step="0.5" placeholder="8"></div><div><label>Steps</label><input id="steps" type="number" inputmode="numeric" placeholder="5000"></div></div>
 <button class="secondary" id="saveMeta">Save Sleep & Steps</button>
 <label>Weight (kg) — optional, once a week is enough</label>
@@ -221,7 +225,7 @@ nav button span{display:block;font-size:19px;line-height:1.15}nav button.on{back
 <label>Restore Backup</label>
 <input id="importFile" type="file" accept="application/json">
 <p class="note" id="restoreStatus"></p>
-<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 11.</p>
+<p class="note">Your data is saved on this phone. Always open it from the home screen icon and create a backup once a week. App version 12.</p>
 </div>
 </section>
 </main>
